@@ -425,11 +425,11 @@ async function completeFirstLoginPassword() {
   const pass2 = document.getElementById("firstLoginPasswordConfirm").value;
 
   if (pass1.length < 8) {
-    alert("Password kam se kam 8 characters ka hona chahiye.");
+   alert("Password must be at least 8 characters long.");
     return;
   }
   if (pass1 !== pass2) {
-    alert("Dono passwords match nahi kar rahe.");
+    alert("Passwords do not match. Please try again.");
     return;
   }
 
