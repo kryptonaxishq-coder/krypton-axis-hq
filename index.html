@@ -397,6 +397,59 @@
   if (error) alert("Google Login Error: " + error.message);
 }
     init();
+    async function checkOnboardingStatus(session) {
+  if (!session || !session.user) return;
+
+  const { data: profile } = await supabaseClient
+    .from("profiles")
+    .select("password_set, role")
+    .eq("id", session.user.id)
+    .single();
+
+  const isInviteUrl = window.location.hash.includes("type=invite");
+
+  if (isInviteUrl || (profile && profile.password_set === false)) {
+    document.getElementById("invitedStaffEmail").value = session.user.email;
+    document.getElementById("forcePasswordModal").classList.remove("hidden");
+  }
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    checkOnboardingStatus(session);
+  }
+});
+
+async function completeFirstLoginPassword() {
+  const pass1 = document.getElementById("firstLoginPassword").value;
+  const pass2 = document.getElementById("firstLoginPasswordConfirm").value;
+
+  if (pass1.length < 8) {
+    alert("Password kam se kam 8 characters ka hona chahiye.");
+    return;
+  }
+  if (pass1 !== pass2) {
+    alert("Dono passwords match nahi kar rahe.");
+    return;
+  }
+
+  const { data: userData, error: authError } = await supabaseClient.auth.updateUser({
+    password: pass1
+  });
+
+  if (authError) {
+    alert("Error: " + authError.message);
+    return;
+  }
+
+  await supabaseClient
+    .from("profiles")
+    .update({ password_set: true })
+    .eq("id", userData.user.id);
+
+  document.getElementById("forcePasswordModal").classList.add("hidden");
+  window.location.href = "dashboard.html";
+}
   </script>
   <!-- Forced First-Login Password Setup Modal -->
   <div id="forcePasswordModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
