@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krypton Axis — Digital Engineering & Cyber Defense Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="config.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+
+  <!-- Navbar -->
+  <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="h-3 w-3 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xl font-bold tracking-wider text-white">KRYPTON <span class="text-emerald-400">AXIS</span></span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="currencyToggle" onclick="toggleCurrency()" class="px-3 py-1.5 text-xs font-semibold rounded bg-slate-800 border border-slate-700 hover:border-emerald-400 text-emerald-400">
+          Region: INDIA (₹ INR)
+        </button>
+        <button onclick="openTrackModal()" class="px-3.5 py-2 text-xs font-semibold rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+          Track Order
+        </button>
+        <a id="navDashboardBtn" href="dashboard.html" class="hidden px-4 py-2 text-xs font-bold rounded bg-emerald-500 text-slate-950 hover:bg-emerald-400">
+          Staff HQ
+        </a>
+        <button id="navAuthBtn" onclick="openAuthModal()" class="px-4 py-2 text-xs font-bold rounded bg-emerald-500 text-slate-950 hover:bg-emerald-400">
+          Staff Login
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="max-w-6xl mx-auto px-4 py-14 text-center">
+    <span class="px-3 py-1 text-xs font-semibold uppercase tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full">
+      Authorized Security • AI Systems • Rapid Engineering
+    </span>
+    <h1 class="mt-5 text-4xl md:text-5xl font-extrabold text-white leading-tight">
+      Precision Digital Systems & <span class="text-emerald-400">Cyber Defense</span>
+    </h1>
+    <p class="mt-4 text-slate-400 max-w-2xl mx-auto">
+      Fast-turnaround website security audits, custom web & Android PWAs, private business AI bots, and automated data engines. Book instantly—no account required.
+    </p>
+  </header>
+
+  <!-- 7 Services Grid -->
+  <section class="max-w-6xl mx-auto px-4 pb-16">
+    <h2 class="text-2xl font-bold mb-6 text-white">Core Engineering & Security Services</h2>
+    <div id="servicesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Order & Payment Modal -->
+  <div id="orderModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 id="modalServiceTitle" class="text-lg font-bold text-emerald-400">Order Service</h3>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white text-xl">×</button>
+      </div>
+
+      <!-- Step 1: Project Scope + Phone (Required) + Email (Optional) — Does NOT save yet -->
+      <div id="orderStep1" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Phone / WhatsApp Number <span class="text-rose-400">*</span></label>
+          <input id="clientPhone" type="tel" required placeholder="e.g., 9876543210" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Email Address <span class="text-slate-500">(Optional)</span></label>
+          <input id="clientEmail" type="email" placeholder="you@company.com" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Target Website URL / Project Requirements <span class="text-rose-400">*</span></label>
+          <textarea id="targetDetails" rows="3" placeholder="e.g., https://example.com — Need full security header & SSL audit" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none"></textarea>
+        </div>
+        <label class="flex items-start gap-2 text-xs text-slate-300 bg-slate-950 p-3 rounded border border-slate-800">
+          <input type="checkbox" id="permissionCheck" class="mt-0.5 accent-emerald-500" />
+          <span>I confirm that I am the legal owner or authorized administrator of this domain/system and grant Krypton Axis written permission to perform this work.</span>
+        </label>
+        <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+          <div>
+            <p class="text-xs text-slate-400">Total Fee (<span id="modalCurrency">INR</span>)</p>
+            <p id="modalTotalPrice" class="text-xl font-bold text-white">₹0</p>
+          </div>
+          <button onclick="proceedToQrPayment()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
+            Proceed to 50% Advance →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: UPI QR Scan + Mandatory 12-Digit Payment Reference Verification -->
+      <div id="orderStep2" class="hidden space-y-4 text-center">
+        <p class="text-sm text-slate-300">Scan & Pay <strong id="advanceAmountText" class="text-emerald-400"></strong> (50% Advance) via any UPI App</p>
+        <div id="qrcode" class="bg-white p-3 rounded-lg inline-block mx-auto"></div>
+        <p class="text-xs text-slate-400">UPI ID: <span id="displayUpiId" class="text-white font-mono"></span></p>
+
+        <div class="text-left bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-300">
+            Enter 12-Digit UPI Ref / Transaction ID <span class="text-rose-400">*</span>
+          </label>
+          <input id="paymentRefInput" type="text" maxlength="12" inputmode="numeric" placeholder="e.g., 634012345678 (Required to verify payment)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white font-mono focus:border-emerald-400 outline-none" />
+          <p class="text-[11px] text-slate-500">Order will only be created after entering a valid 12-digit UPI transaction reference.</p>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" onclick="backToStep1()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded text-xs">
+            ← Back
+          </button>
+          <button id="submitFinalOrderBtn" onclick="verifyAndCreateOrder()" class="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
+            Verify Payment & Submit Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Order Confirmation Receipt -->
+      <div id="orderStep3" class="hidden space-y-4 text-center py-2">
+        <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+        <h4 class="text-lg font-bold text-white">Order Submitted for Verification!</h4>
+        <p class="text-xs text-slate-300">Our team will verify your UPI payment and begin work immediately. Track progress anytime in <b>Track Order</b> using your phone number.</p>
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-400">
+          ORDER ID: <span id="confirmedOrderId"></span>
+        </div>
+        <button onclick="closeOrderModal()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guest Order Tracker Modal -->
+  <div id="trackModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-white">Track Your Order</h3>
+        <button onclick="closeTrackModal()" class="text-slate-400 hover:text-white text-xl">×</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="trackPhoneInput" type="text" placeholder="Enter your Phone Number or Order ID" class="flex-1 bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
+        <button onclick="searchClientOrders()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
+          Search
+        </button>
+      </div>
+      <div id="trackResults" class="space-y-3 max-h-72 overflow-y-auto text-xs text-slate-400">
+        Enter the phone number used during booking to see live status and report links.
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff / Admin Only Login Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 class="text-lg font-bold text-white">Staff & Admin Portal</h3>
+          <p class="text-[11px] text-slate-400">Authorized personnel only</p>
+        </div>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-xl">×</button>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Staff Email Address</label>
+        <input id="authEmail" type="email" placeholder="staff@kryptonaxis.com" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Password</label>
+        <input id="authPassword" type="password" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white" />
+      </div>
+      <button onclick="handleStaffLogin()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
+        Login to Operations HQ
+      </button>
+      <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded bg-slate-950 hover:bg-slate-800 text-white font-semibold text-sm border border-slate-700 flex items-center justify-center gap-2.5 transition">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google">
+        Continue with Google
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SERVICES = [
+      { name: "Website Security Audit & Vulnerability Report", time: "2–3 Hours", inr: 1499, usd: 49, desc: "Authorized SSL/TLS, security headers, exposed path & misconfiguration audit with branded PDF report." },
+      { name: "Custom Web App / Android PWA + Security Hardening", time: "3–5 Days", inr: 7999, usd: 199, desc: "High-speed responsive web platform or installable Android PWA with Supabase backend & RLS security." },
+      { name: "Client & Operations Portal Setup", time: "2–3 Days", inr: 4999, usd: 99, desc: "Private client login dashboard, order tracker, and deliverable vault built on PostgreSQL." },
+      { name: "Private Business AI Assistant", time: "3–4 Hours", inr: 5999, usd: 129, desc: "Custom AI support & SOP assistant trained strictly on your company documents and FAQs." },
+      { name: "Workflow, Webhook & Alert Automation", time: "2–3 Hours", inr: 3999, usd: 99, desc: "Automated lead/order alerts into Microsoft Teams, Slack, or Email with zero manual data entry." },
+      { name: "Automated Spreadsheet-to-PDF Engine", time: "2–3 Hours", inr: 2499, usd: 79, desc: "Python-powered converter turning messy Excel/Tally inventory sheets into clean branded PDF catalogs." },
+      { name: "Monthly Cyber Guard & Uptime Care", time: "Monthly", inr: 999, usd: 19, desc: "Continuous uptime monitoring, monthly security re-scans, and priority bug fixes." }
+    ];
+
+    let currentCurrency = "INR";
+    let selectedService = null;
+    let draftOrder = null;
+
+    async function init() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (user) {
+        document.getElementById("navAuthBtn").classList.add("hidden");
+        document.getElementById("navDashboardBtn").classList.remove("hidden");
+      }
+      renderServices();
+    }
+
+    function toggleCurrency() {
+      currentCurrency = currentCurrency === "INR" ? "USD" : "INR";
+      document.getElementById("currencyToggle").innerText =
+        currentCurrency === "INR" ? "Region: INDIA (₹ INR)" : "Region: GLOBAL ($ USD)";
+      renderServices();
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = SERVICES.map((s, idx) => {
+        const priceDisplay = currentCurrency === "INR" ? `₹${s.inr.toLocaleString("en-IN")}` : `$${s.usd}`;
+        return `
+          <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-6 flex flex-col justify-between transition">
+            <div>
+              <div class="flex justify-between items-center text-xs text-emerald-400 font-semibold mb-2">
+                <span>SERVICE 0${idx + 1}</span>
+                <span class="bg-slate-800 px-2 py-0.5 rounded text-slate-300">${s.time}</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">${s.name}</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">${s.desc}</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-800 flex justify-between items-center">
+              <span class="text-2xl font-extrabold text-white">${priceDisplay}</span>
+              <button onclick="startOrder(${idx})" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded">
+                Book Now
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startOrder(idx) {
+      selectedService = SERVICES[idx];
+      draftOrder = null;
+      const price = currentCurrency === "INR" ? selectedService.inr : selectedService.usd;
+      document.getElementById("modalServiceTitle").innerText = selectedService.name;
+      document.getElementById("modalCurrency").innerText = currentCurrency;
+      document.getElementById("modalTotalPrice").innerText = currentCurrency === "INR" ? `₹${price}` : `$${price}`;
+      document.getElementById("paymentRefInput").value = "";
+      document.getElementById("orderStep1").classList.remove("hidden");
+      document.getElementById("orderStep2").classList.add("hidden");
+      document.getElementById("orderStep3").classList.add("hidden");
+      document.getElementById("orderModal").classList.remove("hidden");
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderModal").classList.add("hidden");
+    }
+
+    function backToStep1() {
+      document.getElementById("orderStep2").classList.add("hidden");
+      document.getElementById("orderStep1").classList.remove("hidden");
+    }
+
+    // Step 1 -> Step 2: Only validates form and shows QR (Nothing saved to DB yet!)
+    function proceedToQrPayment() {
+      const phone = document.getElementById("clientPhone").value.trim();
+      const email = document.getElementById("clientEmail").value.trim();
+      const details = document.getElementById("targetDetails").value.trim();
+      const permitted = document.getElementById("permissionCheck").checked;
+
+      if (!phone || phone.length < 10) return alert("Please enter a valid 10-digit Phone / WhatsApp number.");
+      if (!details) return alert("Please enter your website URL or project details.");
+      if (!permitted) return alert("Please confirm the ownership/authorization checkbox first.");
+
+      const totalAmount = currentCurrency === "INR" ? selectedService.inr : selectedService.usd;
+      const advanceAmount = Math.ceil(totalAmount / 2);
+
+      draftOrder = {
+        service_name: selectedService.name,
+        phone,
+        email,
+        details,
+        currency: currentCurrency,
+        total_amount: totalAmount,
+        advance_paid: advanceAmount
+      };
+
+      document.getElementById("orderStep1").classList.add("hidden");
+      document.getElementById("orderStep2").classList.remove("hidden");
+      document.getElementById("advanceAmountText").innerText =
+        currentCurrency === "INR" ? `₹${advanceAmount}` : `$${advanceAmount}`;
+      document.getElementById("displayUpiId").innerText = AXIS_CONFIG.UPI_ID;
+
+      const qrBox = document.getElementById("qrcode");
+      qrBox.innerHTML = "";
+      const upiLink = `upi://pay?pa=${AXIS_CONFIG.UPI_ID}&pn=Krypton%20Axis&am=${advanceAmount}&cu=INR`;
+      new QRCode(qrBox, { text: upiLink, width: 160, height: 160 });
+    }
+
+    // Step 2 -> Step 3: Requires 12-digit UPI Ref before inserting into Supabase
+    async function verifyAndCreateOrder() {
+      if (!draftOrder) return;
+      const refId = document.getElementById("paymentRefInput").value.trim();
+
+      if (!/^\d{12}$/.test(refId)) {
+        alert("Payment verification failed: Please scan the QR code, complete the payment, and enter the exact 12-digit UPI Reference / UTR number.");
+        return;
+      }
+
+      const btn = document.getElementById("submitFinalOrderBtn");
+      btn.disabled = true;
+      btn.innerText = "Submitting...";
+
+      const combinedDetails = `${draftOrder.details} | Phone: ${draftOrder.phone}${draftOrder.email ? ` | Email: ${draftOrder.email}` : ""} | UPI Ref: ${refId}`;
+
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .insert([{
+          service_name: draftOrder.service_name,
+          target_details: combinedDetails,
+          owner_permission_confirmed: true,
+          currency: draftOrder.currency,
+          total_amount: draftOrder.total_amount,
+          advance_paid: draftOrder.advance_paid,
+          payment_status: "Pending"
+        }])
+        .select()
+        .single();
+
+      btn.disabled = false;
+      btn.innerText = "Verify Payment & Submit Order";
+
+      if (error) {
+        alert("Error creating order: " + error.message);
+        return;
+      }
+
+      const createdId = (data.order_id || data.id || "").toString();
+      document.getElementById("orderStep2").classList.add("hidden");
+      document.getElementById("orderStep3").classList.remove("hidden");
+      document.getElementById("confirmedOrderId").innerText = createdId.slice(0, 8).toUpperCase();
+      draftOrder = null;
+    }
+
+    function openTrackModal() { document.getElementById("trackModal").classList.remove("hidden"); }
+    function closeTrackModal() { document.getElementById("trackModal").classList.add("hidden"); }
+
+    async function searchClientOrders() {
+      const query = document.getElementById("trackPhoneInput").value.trim();
+      const box = document.getElementById("trackResults");
+      if (!query) return;
+
+      box.innerHTML = "<p>Searching...</p>";
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .select("*")
+        .ilike("target_details", `%${query}%`)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        box.innerHTML = `<p class="text-rose-400">${error.message}</p>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        box.innerHTML = `<p class="text-slate-400">No orders found matching "${query}".</p>`;
+        return;
+      }
+
+      box.innerHTML = data.map(o => {
+        const status = o.payment_status || o.status || "Pending";
+        const report = o.deliverable_url || o.report_url || "";
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-white">${o.service_name}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">${status}</span>
+            </div>
+            <p class="text-slate-400">${o.target_details}</p>
+            ${report ? `<a href="${report}" target="_blank" class="inline-block text-emerald-400 font-bold underline pt-1">Download Completed Report →</a>` : `<p class="text-slate-500">Deliverable will appear here once completed.</p>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openAuthModal() { document.getElementById("authModal").classList.remove("hidden"); }
+    function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
+
+    async function handleStaffLogin() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return alert("Login failed: " + error.message);
+      window.location.href = "dashboard.html";
+    }
+
+    async function loginWithGoogle() {
+      const redirectUrl = window.location.href.replace("index.html", "dashboard.html");
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: redirectUrl }
+      });
+      if (error) alert("Google Login Error: " + error.message);
+    }
+
+    init();
+  </script>
+</body>
+</html>
