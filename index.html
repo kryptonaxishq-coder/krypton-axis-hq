@@ -388,15 +388,14 @@
       window.location.href = "dashboard.html";
     }
 
-    async function loginWithGoogle() {
-      const redirectUrl = window.location.href.replace("index.html", "dashboard.html");
-      const { error } = await supabaseClient.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: redirectUrl }
-      });
-      if (error) alert("Google Login Error: " + error.message);
-    }
-
+   async function loginWithGoogle() {
+  const redirectUrl = new URL("dashboard.html", window.location.href).href;
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: redirectUrl }
+  });
+  if (error) alert("Google Login Error: " + error.message);
+}
     init();
   </script>
 </body>
