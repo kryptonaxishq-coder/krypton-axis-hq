@@ -398,5 +398,32 @@
 }
     init();
   </script>
+  <!-- Forced First-Login Password Setup Modal -->
+  <div id="forcePasswordModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div>
+        <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">First-Time Staff Onboarding</span>
+        <h3 class="text-lg font-bold text-white mt-1">Create Your Private Password</h3>
+        <p class="text-xs text-slate-400 mt-1">
+          Welcome to Krypton Axis. Set a private password that only you know.
+        </p>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Staff Email</label>
+        <input id="invitedStaffEmail" type="text" disabled class="w-full bg-slate-950/60 border border-slate-800 rounded p-2.5 text-sm text-slate-400 cursor-not-allowed" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">New Private Password (min 8 characters)</label>
+        <input id="firstLoginPassword" type="password" placeholder="Enter strong password" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Confirm Password</label>
+        <input id="firstLoginPasswordConfirm" type="password" placeholder="Re-enter password" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
+      </div>
+      <button onclick="completeFirstLoginPassword()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm transition">
+        Save Password & Enter Operations HQ
+      </button>
+    </div>
+  </div>
 </body>
 </html>
