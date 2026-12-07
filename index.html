@@ -349,34 +349,45 @@
     function openTrackModal() { document.getElementById("trackModal").classList.remove("hidden"); }
     function closeTrackModal() { document.getElementById("trackModal").classList.add("hidden"); }
 
-    async function searchClientOrders() {
+  async function searchClientOrders() {
       const query = document.getElementById("trackPhoneInput").value.trim();
       const box = document.getElementById("trackResults");
       if (!query) return;
 
       box.innerHTML = "<p>Searching...</p>";
+
+      // Pehle orders fetch karein aur Phone Number ya Order ID (first 8 chars) dono se match karein
       const { data, error } = await supabaseClient
         .from("orders")
         .select("*")
-        .ilike("target_details", `%${query}%`)
         .order("created_at", { ascending: false });
 
       if (error) {
         box.innerHTML = `<p class="text-rose-400">${error.message}</p>`;
         return;
       }
-      if (!data || data.length === 0) {
+
+      const cleanQuery = query.toLowerCase();
+      const filteredOrders = (data || []).filter(o => {
+        const detailsMatch = (o.target_details || "").toLowerCase().includes(cleanQuery);
+        const fullId = (o.order_id || o.id || "").toString().toLowerCase();
+        const shortId = fullId.slice(0, 8);
+        return detailsMatch || fullId.startsWith(cleanQuery) || shortId === cleanQuery;
+      });
+
+      if (filteredOrders.length === 0) {
         box.innerHTML = `<p class="text-slate-400">No orders found matching "${query}".</p>`;
         return;
       }
 
-      box.innerHTML = data.map(o => {
+      box.innerHTML = filteredOrders.map(o => {
         const status = o.payment_status || o.status || "Pending";
         const report = o.deliverable_url || o.report_url || "";
+        const shortOrderId = (o.order_id || o.id || "").toString().slice(0, 8).toUpperCase();
         return `
           <div class="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-1.5">
             <div class="flex justify-between items-center">
-              <span class="font-bold text-white">${o.service_name}</span>
+              <span class="font-bold text-white">${o.service_name} <span class="text-xs font-mono text-emerald-400">(#${shortOrderId})</span></span>
               <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">${status}</span>
             </div>
             <p class="text-slate-400">${o.target_details}</p>
