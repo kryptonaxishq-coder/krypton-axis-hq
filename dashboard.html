@@ -165,6 +165,10 @@
         badge.textContent = 'FOUNDER / ADMIN HQ';
         badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-700/60';
         heading.textContent = `Welcome, ${profile?.full_name || 'Founder'}`;
+      } else if (userRole === 'order_manager') {
+        badge.textContent = 'ORDER MANAGER (OM)';
+        badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-700/60';
+        heading.textContent = `Welcome, ${profile?.full_name || 'Order Manager'}`;
       } else if (userRole === 'staff') {
         badge.textContent = 'STAFF OPERATIONS';
         badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-sky-950/80 text-sky-400 border border-sky-700/60';
@@ -241,8 +245,8 @@
         return;
       }
 
-      const canManage = userRole === 'admin' || userRole === 'staff';
-      const canDelete = userRole === 'admin';
+      const canManage = userRole === 'admin' || userRole === 'staff' || userRole === 'order_manager';
+      const canDelete = userRole === 'admin' || userRole === 'order_manager';
 
       listEl.innerHTML = orders.map(order => {
         const rawId = order.order_id || order.id;
