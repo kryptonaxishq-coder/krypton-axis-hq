@@ -2,7 +2,7 @@
 const AXIS_CONFIG = {
   SUPABASE_URL: "https://hmaacrysitvzmokumlmq.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_4iRVTr6nnP_txa8jCR7gUw_oiZirI00",
-  UPI_ID: "kryptonaxis@okaxis",
+  UPI_ID: "8404801123@ibl",
   BUSINESS_NAME: "Krypton Axis"
 };
 
