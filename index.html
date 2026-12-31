@@ -3,41 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Krypton Axis — Digital Engineering & Cyber Defense Studio</title>
-  <meta name="description" content="Krypton Axis offers authorized website security audits, custom web & Android PWAs, private business AI bots, and workflow automation. Book online with instant order tracking." />
-  <meta name="keywords" content="Krypton Axis, website security audit, Android PWA development, business AI assistant, workflow automation, cyber defense" />
-  <meta name="author" content="Krypton Axis" />
+  <title>Krypton Axis — Digital Engineering & Security Studio</title>
+  <meta name="description" content="Krypton Axis offers website security audits, custom web & Android PWAs, private business AI bots, and workflow automation." />
   <meta name="robots" content="index, follow" />
-
-  <!-- Social Media / WhatsApp Link Preview (Open Graph) -->
-  <meta property="og:title" content="Krypton Axis — Digital Engineering & Cyber Defense Studio" />
-  <meta property="og:description" content="Fast-turnaround website security audits, custom web & Android PWAs, and private AI systems." />
-  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="config.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+<body class="bg-slate-50 text-slate-900 antialiased">
 
-  <!-- Navbar -->
-  <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-2">
-        <span class="h-3 w-3 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-xl font-bold tracking-wider text-white">KRYPTON <span class="text-emerald-400">AXIS</span></span>
+  <!-- Clean Top Navbar -->
+  <nav class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2 shrink-0">
+        <span class="h-8 w-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm">K</span>
+        <span class="text-xl font-extrabold tracking-tight text-slate-900">Krypton<span class="text-blue-600">Axis</span></span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#services" class="hover:text-blue-600 transition">Services</a>
+        <button onclick="openTrackModal()" class="hover:text-blue-600 transition">Track Order</button>
+        <a href="#support" class="hover:text-blue-600 transition">Support</a>
       </div>
-      <div class="flex items-center gap-2.5">
-        <button id="currencyToggle" onclick="toggleCurrency()" class="px-3 py-1.5 text-xs font-semibold rounded bg-slate-800 border border-slate-700 hover:border-emerald-400 text-emerald-400">
-          Region: INDIA (₹ INR)
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="currencyToggle" onclick="toggleCurrency()" class="hidden sm:inline-flex px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          ₹ INR
         </button>
-        <button onclick="openTrackModal()" class="px-3.5 py-2 text-xs font-semibold rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
-          Track Order
+        <button onclick="openTrackModal()" class="md:hidden px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700">
+          Track
         </button>
-        <a id="navDashboardBtn" href="dashboard.html" class="hidden px-4 py-2 text-xs font-bold rounded bg-emerald-500 text-slate-950 hover:bg-emerald-400">
-          Staff HQ
+        <a id="navDashboardBtn" href="dashboard.html" class="hidden px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+          Open Dashboard
         </a>
-        <button id="navAuthBtn" onclick="openAuthModal()" class="px-4 py-2 text-xs font-bold rounded bg-emerald-500 text-slate-950 hover:bg-emerald-400">
+        <button id="navClientSignInBtn" onclick="openClientAuthModal('signin')" class="px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+          Sign In
+        </button>
+        <button id="navStaffBtn" onclick="openStaffAuthModal()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
           Staff Login
         </button>
       </div>
@@ -45,195 +54,353 @@
   </nav>
 
   <!-- Hero Section -->
-  <header class="max-w-6xl mx-auto px-4 py-14 text-center">
-    <span class="px-3 py-1 text-xs font-semibold uppercase tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full">
-      Authorized Security • AI Systems • Rapid Engineering
-    </span>
-    <h1 class="mt-5 text-4xl md:text-5xl font-extrabold text-white leading-tight">
-      Precision Digital Systems & <span class="text-emerald-400">Cyber Defense</span>
-    </h1>
-    <p class="mt-4 text-slate-400 max-w-2xl mx-auto">
-      Fast-turnaround website security audits, custom web & Android PWAs, private business AI bots, and automated data engines. Book instantly—no account required.
-    </p>
-  </header>
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+        Build, Secure & Automate Your Digital Business
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-slate-500 max-w-2xl mx-auto leading-relaxed">
+        Fast-turnaround website security audits, custom web & Android PWAs, private business AI assistants, and workflow automation.
+      </p>
 
-  <!-- 7 Services Grid -->
-  <section class="max-w-6xl mx-auto px-4 pb-16">
-    <h2 class="text-2xl font-bold mb-6 text-white">Core Engineering & Security Services</h2>
-    <div id="servicesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-  </section>
-
-  <!-- Order & Payment Modal -->
-  <div id="orderModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 id="modalServiceTitle" class="text-lg font-bold text-emerald-400">Order Service</h3>
-        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white text-xl">×</button>
-      </div>
-
-      <!-- Step 1: Project Scope + Phone (Required) + Email (Optional) — Does NOT save yet -->
-      <div id="orderStep1" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Phone / WhatsApp Number <span class="text-rose-400">*</span></label>
-          <input id="clientPhone" type="tel" required placeholder="e.g., 9876543210" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Email Address <span class="text-slate-500">(Optional)</span></label>
-          <input id="clientEmail" type="email" placeholder="you@company.com" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Target Website URL / Project Requirements <span class="text-rose-400">*</span></label>
-          <textarea id="targetDetails" rows="3" placeholder="e.g., https://example.com — Need full security header & SSL audit" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none"></textarea>
-        </div>
-        <label class="flex items-start gap-2 text-xs text-slate-300 bg-slate-950 p-3 rounded border border-slate-800">
-          <input type="checkbox" id="permissionCheck" class="mt-0.5 accent-emerald-500" />
-          <span>I confirm that I am the legal owner or authorized administrator of this domain/system and grant Krypton Axis written permission to perform this work.</span>
-        </label>
-        <div class="flex justify-between items-center pt-2 border-t border-slate-800">
-          <div>
-            <p class="text-xs text-slate-400">Total Fee (<span id="modalCurrency">INR</span>)</p>
-            <p id="modalTotalPrice" class="text-xl font-bold text-white">₹0</p>
-          </div>
-          <button onclick="proceedToQrPayment()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
-            Proceed to 50% Advance →
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 2: UPI QR Scan + Mandatory 12-Digit Payment Reference Verification -->
-      <div id="orderStep2" class="hidden space-y-4 text-center">
-        <p class="text-sm text-slate-300">Scan & Pay <strong id="advanceAmountText" class="text-emerald-400"></strong> (50% Advance) via any UPI App</p>
-        <div id="qrcode" class="bg-white p-3 rounded-lg inline-block mx-auto"></div>
-        <p class="text-xs text-slate-400">UPI ID: <span id="displayUpiId" class="text-white font-mono"></span></p>
-
-        <div class="text-left bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-1.5">
-          <label class="block text-xs font-semibold text-slate-300">
-            Enter 12-Digit UPI Ref / Transaction ID <span class="text-rose-400">*</span>
-          </label>
-          <input id="paymentRefInput" type="text" maxlength="12" inputmode="numeric" placeholder="e.g., 634012345678 (Required to verify payment)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-white font-mono focus:border-emerald-400 outline-none" />
-          <p class="text-[11px] text-slate-500">Order will only be created after entering a valid 12-digit UPI transaction reference.</p>
-        </div>
-
-        <div class="flex gap-2">
-          <button type="button" onclick="backToStep1()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded text-xs">
-            ← Back
-          </button>
-          <button id="submitFinalOrderBtn" onclick="verifyAndCreateOrder()" class="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
-            Verify Payment & Submit Order
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 3: Order Confirmation Receipt -->
-      <div id="orderStep3" class="hidden space-y-4 text-center py-2">
-        <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
-        <h4 class="text-lg font-bold text-white">Order Submitted for Verification!</h4>
-        <p class="text-xs text-slate-300">Our team will verify your UPI payment and begin work immediately. Track progress anytime in <b>Track Order</b> using your phone number.</p>
-        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-400">
-          ORDER ID: <span id="confirmedOrderId"></span>
-        </div>
-        <button onclick="closeOrderModal()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Guest Order Tracker Modal -->
-  <div id="trackModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="text-lg font-bold text-white">Track Your Order</h3>
-        <button onclick="closeTrackModal()" class="text-slate-400 hover:text-white text-xl">×</button>
-      </div>
-      <div class="flex gap-2">
-        <input id="trackPhoneInput" type="text" placeholder="Enter your Phone Number or Order ID" class="flex-1 bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
-        <button onclick="searchClientOrders()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
+      <!-- Clean Search Box -->
+      <div class="mt-8 max-w-xl mx-auto flex items-center bg-white border border-slate-300 rounded-full p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500">
+        <input id="serviceSearch" oninput="renderServices()" type="text" placeholder="Search services (e.g., Security Audit, Web App, AI Bot)..." class="flex-1 px-4 py-2 text-sm text-slate-800 placeholder-slate-400 bg-transparent outline-none" />
+        <button onclick="renderServices()" class="px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition">
           Search
         </button>
       </div>
-      <div id="trackResults" class="space-y-3 max-h-72 overflow-y-auto text-xs text-slate-400">
-        Enter the phone number used during booking to see live status and report links.
+
+      <!-- Category Filter Pills -->
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
+        <button onclick="setCategory('All')" data-cat="All" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white border border-blue-600 transition">All Services</button>
+        <button onclick="setCategory('Security')" data-cat="Security" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition">Security</button>
+        <button onclick="setCategory('Development')" data-cat="Development" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition">Web & Apps</button>
+        <button onclick="setCategory('Automation')" data-cat="Automation" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition">AI & Automation</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 7 Services Catalog -->
+  <main id="services" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Our Services</h2>
+      <span id="serviceCount" class="text-xs font-semibold text-slate-500 bg-slate-200/70 px-3 py-1 rounded-full">7 Services</span>
+    </div>
+    <div id="servicesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Customer Service Footer -->
+  <footer id="support" class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="h-7 w-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-extrabold text-xs">K</span>
+          <span class="text-lg font-extrabold text-slate-900">Krypton<span class="text-blue-600">Axis</span></span>
+        </div>
+        <p class="mt-3 text-xs text-slate-500 leading-relaxed max-w-xs">
+          Reliable digital engineering, security audits, custom client portals, and automation solutions for modern businesses.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-bold text-slate-900 mb-3">Quick Links</h4>
+        <ul class="space-y-2 text-xs text-slate-600">
+          <li><a href="#services" class="hover:text-blue-600">Browse Services</a></li>
+          <li><button onclick="openTrackModal()" class="hover:text-blue-600">Track Your Order</button></li>
+          <li><button onclick="openClientAuthModal('signin')" class="hover:text-blue-600">Client Account Portal</button></li>
+          <li><button onclick="openStaffAuthModal()" class="hover:text-blue-600">Staff Login</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-bold text-slate-900 mb-3">Customer Service</h4>
+        <div class="space-y-2 text-xs text-slate-600">
+          <p>Phone / WhatsApp: <a href="tel:+918340177466" class="font-semibold text-blue-600 hover:underline">+91 8340177466</a></p>
+          <p>Email: <a href="mailto:support@kryptonaxis.com" class="font-semibold text-blue-600 hover:underline">support@kryptonaxis.com</a></p>
+          <a href="https://wa.me/918340177466" target="_blank" class="inline-flex items-center gap-1.5 mt-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition">
+            Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-slate-100 py-4 text-center text-[11px] text-slate-400">
+      © 2026 Krypton Axis. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- Client Sign In / Create Account Modal (Clean Reference Style) -->
+  <div id="clientAuthModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+      <button onclick="closeClientAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+
+      <div class="text-center mb-5">
+        <div class="text-2xl font-extrabold text-slate-900">Krypton<span class="text-blue-600">Axis</span></div>
+        <p class="text-xs text-slate-500 mt-1">Access your orders, invoices, and project vault</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-200 mb-5 text-sm font-semibold">
+        <button id="tabSignIn" onclick="switchAuthTab('signin')" class="pb-2.5 border-b-2 border-blue-600 text-blue-600">Sign In</button>
+        <button id="tabSignUp" onclick="switchAuthTab('signup')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Create Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="clientSignInForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+          <input id="clientLoginEmail" type="email" placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+          <input id="clientLoginPassword" type="password" placeholder="Enter your password" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none" />
+        </div>
+        <button onclick="handleClientSignIn()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-sm">
+          Sign In
+        </button>
+      </div>
+
+      <!-- Create Account Form -->
+      <div id="clientSignUpForm" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+          <input id="regName" type="text" placeholder="Enter full name" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+            <input id="regEmail" type="email" placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone *</label>
+            <input id="regPhone" type="tel" placeholder="Mobile Number" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+            <input id="regPassword" type="password" placeholder="Min 6 chars" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm *</label>
+            <input id="regPasswordConfirm" type="password" placeholder="Confirm" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+          </div>
+        </div>
+        <button id="regSubmitBtn" onclick="handleClientSignUp()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-sm">
+          Create Account
+        </button>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 flex items-center justify-center gap-2.5 transition">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google">
+          Continue with Google
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Staff / Admin Only Login Modal -->
-  <div id="authModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 space-y-4">
+  <!-- Staff / Admin Login Modal -->
+  <div id="staffAuthModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
         <div>
-          <h3 class="text-lg font-bold text-white">Staff & Admin Portal</h3>
-          <p class="text-[11px] text-slate-400">Authorized personnel only</p>
+          <h3 class="text-lg font-bold text-slate-900">Staff Login</h3>
+          <p class="text-xs text-slate-500">Authorized Krypton Axis team members only</p>
         </div>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-xl">×</button>
+        <button onclick="closeStaffAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl">×</button>
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Staff Email Address</label>
-        <input id="authEmail" type="email" placeholder="staff@kryptonaxis.com" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white" />
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Staff Email</label>
+        <input id="staffEmail" type="email" placeholder="staff@kryptonaxis.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Password</label>
-        <input id="authPassword" type="password" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white" />
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+        <input id="staffPassword" type="password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
       </div>
-      <button onclick="handleStaffLogin()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm">
-        Login to Operations HQ
+      <button onclick="handleStaffLogin()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg text-sm transition">
+        Login to Team Dashboard
       </button>
-      <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded bg-slate-950 hover:bg-slate-800 text-white font-semibold text-sm border border-slate-700 flex items-center justify-center gap-2.5 transition">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google">
-        Continue with Google
+    </div>
+  </div>
+
+  <!-- Order & Payment Modal -->
+  <div id="orderModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 id="modalServiceTitle" class="text-lg font-bold text-slate-900">Book Service</h3>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 text-xl">×</button>
+      </div>
+
+      <div id="orderStep1" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp Number <span class="text-rose-500">*</span></label>
+          <input id="clientPhone" type="tel" required placeholder="e.g., 9876543210" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address <span class="text-slate-400">(Optional)</span></label>
+          <input id="clientEmail" type="email" placeholder="you@company.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Website URL / Project Details <span class="text-rose-500">*</span></label>
+          <textarea id="targetDetails" rows="3" placeholder="Share your website URL or project requirements" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none"></textarea>
+        </div>
+        <label class="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <input type="checkbox" id="permissionCheck" class="mt-0.5 accent-blue-600" />
+          <span>I confirm that I am the owner or authorized administrator and grant Krypton Axis permission to perform this work.</span>
+        </label>
+        <div class="flex justify-between items-center pt-3 border-t border-slate-100">
+          <div>
+            <p class="text-xs text-slate-500">Total Fee (<span id="modalCurrency">INR</span>)</p>
+            <p id="modalTotalPrice" class="text-xl font-extrabold text-slate-900">₹0</p>
+          </div>
+          <button onclick="proceedToQrPayment()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm transition">
+            Proceed to Pay 50% →
+          </button>
+        </div>
+      </div>
+
+      <div id="orderStep2" class="hidden space-y-4 text-center">
+        <p class="text-sm text-slate-600">Scan & Pay <strong id="advanceAmountText" class="text-blue-600"></strong> (50% Advance) via any UPI App</p>
+        <div id="qrcode" class="bg-white p-3 border border-slate-200 rounded-xl inline-block mx-auto shadow-sm"></div>
+        <p class="text-xs text-slate-500">UPI ID: <span id="displayUpiId" class="text-slate-900 font-mono font-semibold"></span></p>
+        <div class="text-left bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-700">Enter 12-Digit UPI Ref / UTR <span class="text-rose-500">*</span></label>
+          <input id="paymentRefInput" type="text" maxlength="12" inputmode="numeric" placeholder="e.g., 634012345678" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-sm text-slate-900 font-mono focus:border-blue-600 outline-none" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="backToStep1()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs">← Back</button>
+          <button id="submitFinalOrderBtn" onclick="verifyAndCreateOrder()" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm">Verify & Submit Order</button>
+        </div>
+      </div>
+
+      <div id="orderStep3" class="hidden space-y-4 text-center py-2">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+        <h4 class="text-lg font-bold text-slate-900">Order Submitted!</h4>
+        <p class="text-xs text-slate-500">Our team will verify your payment and begin work. Track progress anytime using your phone number or Order ID.</p>
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs font-mono font-bold text-blue-700">
+          ORDER ID: <span id="confirmedOrderId"></span>
+        </div>
+        <button onclick="closeOrderModal()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Tracker Modal -->
+  <div id="trackModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Track Your Order</h3>
+        <button onclick="closeTrackModal()" class="text-slate-400 hover:text-slate-700 text-xl">×</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="trackPhoneInput" type="text" placeholder="Phone Number or Order ID" class="flex-1 bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+        <button onclick="searchClientOrders()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm">Search</button>
+      </div>
+      <div id="trackResults" class="space-y-3 max-h-72 overflow-y-auto text-xs text-slate-500">
+        Enter the phone number or Order ID used during booking to check live status.
+      </div>
+    </div>
+  </div>
+
+  <!-- Forced First-Login Password Modal (for invited staff) -->
+  <div id="forcePasswordModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div>
+        <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold">First-Time Setup</span>
+        <h3 class="text-lg font-bold text-slate-900 mt-1">Create Your Private Password</h3>
+      </div>
+      <input id="invitedStaffEmail" type="text" disabled class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-sm text-slate-500 cursor-not-allowed" />
+      <input id="firstLoginPassword" type="password" placeholder="New password (min 8 characters)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+      <input id="firstLoginPasswordConfirm" type="password" placeholder="Confirm password" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+      <button onclick="completeFirstLoginPassword()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-sm">
+        Save Password & Continue
       </button>
     </div>
   </div>
 
   <script>
+    // Fixed pages.dev redirect URL (change here later when switching to custom domain)
+    const SITE_ORIGIN = "https://krypton-axis.pages.dev";
+    const DASHBOARD_REDIRECT_URL = `${SITE_ORIGIN}/dashboard.html`;
+
+    const SUPABASE_URL = "https://hmaacrysitvzmokumlmq.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_4iRVTr6nnP_txa8jCR7gUw_oiZirI00";
+    const sb = (typeof supabaseClient !== "undefined")
+      ? supabaseClient
+      : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const SERVICES = [
-      { name: "Website Security Audit & Vulnerability Report", time: "2–3 Hours", inr: 1499, usd: 49, desc: "Authorized SSL/TLS, security headers, exposed path & misconfiguration audit with branded PDF report." },
-      { name: "Custom Web App / Android PWA + Security Hardening", time: "3–5 Days", inr: 7999, usd: 199, desc: "High-speed responsive web platform or installable Android PWA with Supabase backend & RLS security." },
-      { name: "Client & Operations Portal Setup", time: "2–3 Days", inr: 4999, usd: 99, desc: "Private client login dashboard, order tracker, and deliverable vault built on PostgreSQL." },
-      { name: "Private Business AI Assistant", time: "3–4 Hours", inr: 5999, usd: 129, desc: "Custom AI support & SOP assistant trained strictly on your company documents and FAQs." },
-      { name: "Workflow, Webhook & Alert Automation", time: "2–3 Hours", inr: 3999, usd: 99, desc: "Automated lead/order alerts into Microsoft Teams, Slack, or Email with zero manual data entry." },
-      { name: "Automated Spreadsheet-to-PDF Engine", time: "2–3 Hours", inr: 2499, usd: 79, desc: "Python-powered converter turning messy Excel/Tally inventory sheets into clean branded PDF catalogs." },
-      { name: "Monthly Cyber Guard & Uptime Care", time: "Monthly", inr: 999, usd: 19, desc: "Continuous uptime monitoring, monthly security re-scans, and priority bug fixes." }
+      { name: "Website Security Audit & Vulnerability Report", cat: "Security", time: "2–3 Hours", inr: 1499, usd: 49, desc: "SSL/TLS, security headers, exposed path & misconfiguration audit with branded PDF report." },
+      { name: "Custom Web App / Android PWA + Security Hardening", cat: "Development", time: "3–5 Days", inr: 7999, usd: 199, desc: "High-speed responsive web platform or installable Android PWA with Supabase backend." },
+      { name: "Client & Operations Portal Setup", cat: "Development", time: "2–3 Days", inr: 4999, usd: 99, desc: "Private client login dashboard, order tracker, and deliverable vault built on PostgreSQL." },
+      { name: "Private Business AI Assistant", cat: "Automation", time: "3–4 Hours", inr: 5999, usd: 129, desc: "Custom AI support & SOP assistant trained strictly on your company documents and FAQs." },
+      { name: "Workflow, Webhook & Alert Automation", cat: "Automation", time: "2–3 Hours", inr: 3999, usd: 99, desc: "Automated lead/order alerts into Telegram, Teams, Slack, or Email with zero manual entry." },
+      { name: "Automated Spreadsheet-to-PDF Engine", cat: "Automation", time: "2–3 Hours", inr: 2499, usd: 79, desc: "Python-powered converter turning messy Excel/Tally sheets into clean branded PDF catalogs." },
+      { name: "Monthly Cyber Guard & Uptime Care", cat: "Security", time: "Monthly", inr: 999, usd: 19, desc: "Continuous uptime monitoring, monthly security re-scans, and priority bug fixes." }
     ];
 
     let currentCurrency = "INR";
+    let currentCategory = "All";
     let selectedService = null;
     let draftOrder = null;
 
     async function init() {
-      const { data: { user } } = await supabaseClient.auth.getUser();
+      const { data: { user } } = await sb.auth.getUser();
       if (user) {
-        document.getElementById("navAuthBtn").classList.add("hidden");
+        document.getElementById("navClientSignInBtn").classList.add("hidden");
+        document.getElementById("navStaffBtn").classList.add("hidden");
         document.getElementById("navDashboardBtn").classList.remove("hidden");
       }
       renderServices();
     }
 
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-pill").forEach(btn => {
+        if (btn.getAttribute("data-cat") === cat) {
+          btn.className = "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white border border-blue-600 transition";
+        } else {
+          btn.className = "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition";
+        }
+      });
+      renderServices();
+    }
+
     function toggleCurrency() {
       currentCurrency = currentCurrency === "INR" ? "USD" : "INR";
-      document.getElementById("currencyToggle").innerText =
-        currentCurrency === "INR" ? "Region: INDIA (₹ INR)" : "Region: GLOBAL ($ USD)";
+      document.getElementById("currencyToggle").innerText = currentCurrency === "INR" ? "₹ INR" : "$ USD";
       renderServices();
     }
 
     function renderServices() {
+      const q = (document.getElementById("serviceSearch")?.value || "").toLowerCase().trim();
+      const filtered = SERVICES.map((s, idx) => ({ ...s, idx })).filter(s => {
+        const catOk = currentCategory === "All" || s.cat === currentCategory;
+        const searchOk = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      document.getElementById("serviceCount").innerText = `${filtered.length} Service${filtered.length === 1 ? "" : "s"}`;
       const grid = document.getElementById("servicesGrid");
-      grid.innerHTML = SERVICES.map((s, idx) => {
+      grid.innerHTML = filtered.map(s => {
         const priceDisplay = currentCurrency === "INR" ? `₹${s.inr.toLocaleString("en-IN")}` : `$${s.usd}`;
         return `
-          <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-xl p-6 flex flex-col justify-between transition">
+          <div class="bg-white border border-slate-200 hover:border-blue-300 hover:shadow-md rounded-2xl p-6 flex flex-col justify-between transition">
             <div>
-              <div class="flex justify-between items-center text-xs text-emerald-400 font-semibold mb-2">
-                <span>SERVICE 0${idx + 1}</span>
-                <span class="bg-slate-800 px-2 py-0.5 rounded text-slate-300">${s.time}</span>
+              <div class="flex justify-between items-center text-[11px] font-semibold mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">${s.cat}</span>
+                <span class="text-slate-500">${s.time}</span>
               </div>
-              <h3 class="text-lg font-bold text-white mb-2">${s.name}</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">${s.desc}</p>
+              <h3 class="text-base font-bold text-slate-900 mb-2">${s.name}</h3>
+              <p class="text-xs text-slate-500 leading-relaxed">${s.desc}</p>
             </div>
-            <div class="mt-6 pt-4 border-t border-slate-800 flex justify-between items-center">
-              <span class="text-2xl font-extrabold text-white">${priceDisplay}</span>
-              <button onclick="startOrder(${idx})" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded">
+            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Starting at</p>
+                <span class="text-xl font-extrabold text-slate-900">${priceDisplay}</span>
+              </div>
+              <button onclick="startOrder(${s.idx})" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg transition">
                 Book Now
               </button>
             </div>
@@ -242,6 +409,94 @@
       }).join("");
     }
 
+    // Auth Modal Controls
+    function openClientAuthModal(tab = "signin") {
+      switchAuthTab(tab);
+      document.getElementById("clientAuthModal").classList.remove("hidden");
+    }
+    function closeClientAuthModal() { document.getElementById("clientAuthModal").classList.add("hidden"); }
+    function switchAuthTab(tab) {
+      const isIn = tab === "signin";
+      document.getElementById("clientSignInForm").classList.toggle("hidden", !isIn);
+      document.getElementById("clientSignUpForm").classList.toggle("hidden", isIn);
+      document.getElementById("tabSignIn").className = isIn ? "pb-2.5 border-b-2 border-blue-600 text-blue-600" : "pb-2.5 border-b-2 border-transparent text-slate-500";
+      document.getElementById("tabSignUp").className = !isIn ? "pb-2.5 border-b-2 border-blue-600 text-blue-600" : "pb-2.5 border-b-2 border-transparent text-slate-500";
+    }
+
+    async function handleClientSignIn() {
+      const email = document.getElementById("clientLoginEmail").value.trim();
+      const password = document.getElementById("clientLoginPassword").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("Sign In failed: " + error.message);
+      window.location.href = "dashboard.html";
+    }
+
+    async function handleClientSignUp() {
+      const fullName = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const pass = document.getElementById("regPassword").value;
+      const pass2 = document.getElementById("regPasswordConfirm").value;
+
+      if (!fullName || !email || !phone) return alert("Please fill all required fields.");
+      if (pass.length < 6) return alert("Password must be at least 6 characters.");
+      if (pass !== pass2) return alert("Passwords do not match.");
+
+      const btn = document.getElementById("regSubmitBtn");
+      btn.disabled = true;
+      btn.innerText = "Creating account...";
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: pass,
+        options: {
+          emailRedirectTo: DASHBOARD_REDIRECT_URL,
+          data: { full_name: fullName, phone }
+        }
+      });
+
+      btn.disabled = false;
+      btn.innerText = "Create Account";
+
+      if (error) return alert("Account creation failed: " + error.message);
+
+      if (data.user) {
+        await sb.from("profiles").upsert([{
+          id: data.user.id,
+          full_name: fullName,
+          role: "client",
+          password_set: true
+        }]);
+      }
+
+      if (data.session) {
+        window.location.href = "dashboard.html";
+      } else {
+        alert("Account created! Please check your email to confirm, then Sign In.");
+        switchAuthTab("signin");
+      }
+    }
+
+    function openStaffAuthModal() { document.getElementById("staffAuthModal").classList.remove("hidden"); }
+    function closeStaffAuthModal() { document.getElementById("staffAuthModal").classList.add("hidden"); }
+
+    async function handleStaffLogin() {
+      const email = document.getElementById("staffEmail").value.trim();
+      const password = document.getElementById("staffPassword").value.trim();
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert("Staff login failed: " + error.message);
+      window.location.href = "dashboard.html";
+    }
+
+    async function loginWithGoogle() {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: DASHBOARD_REDIRECT_URL }
+      });
+      if (error) alert("Google Login Error: " + error.message);
+    }
+
+    // Order Flow
     function startOrder(idx) {
       selectedService = SERVICES[idx];
       draftOrder = null;
@@ -255,248 +510,122 @@
       document.getElementById("orderStep3").classList.add("hidden");
       document.getElementById("orderModal").classList.remove("hidden");
     }
-
-    function closeOrderModal() {
-      document.getElementById("orderModal").classList.add("hidden");
-    }
-
+    function closeOrderModal() { document.getElementById("orderModal").classList.add("hidden"); }
     function backToStep1() {
       document.getElementById("orderStep2").classList.add("hidden");
       document.getElementById("orderStep1").classList.remove("hidden");
     }
 
-    // Step 1 -> Step 2: Only validates form and shows QR (Nothing saved to DB yet!)
     function proceedToQrPayment() {
       const phone = document.getElementById("clientPhone").value.trim();
       const email = document.getElementById("clientEmail").value.trim();
       const details = document.getElementById("targetDetails").value.trim();
       const permitted = document.getElementById("permissionCheck").checked;
-
       if (!phone || phone.length < 10) return alert("Please enter a valid 10-digit Phone / WhatsApp number.");
       if (!details) return alert("Please enter your website URL or project details.");
-      if (!permitted) return alert("Please confirm the ownership/authorization checkbox first.");
+      if (!permitted) return alert("Please confirm the authorization checkbox first.");
 
       const totalAmount = currentCurrency === "INR" ? selectedService.inr : selectedService.usd;
       const advanceAmount = Math.ceil(totalAmount / 2);
-
-      draftOrder = {
-        service_name: selectedService.name,
-        phone,
-        email,
-        details,
-        currency: currentCurrency,
-        total_amount: totalAmount,
-        advance_paid: advanceAmount
-      };
+      draftOrder = { service_name: selectedService.name, phone, email, details, currency: currentCurrency, total_amount: totalAmount, advance_paid: advanceAmount };
 
       document.getElementById("orderStep1").classList.add("hidden");
       document.getElementById("orderStep2").classList.remove("hidden");
-      document.getElementById("advanceAmountText").innerText =
-        currentCurrency === "INR" ? `₹${advanceAmount}` : `$${advanceAmount}`;
-      document.getElementById("displayUpiId").innerText = AXIS_CONFIG.UPI_ID;
-
+      document.getElementById("advanceAmountText").innerText = currentCurrency === "INR" ? `₹${advanceAmount}` : `$${advanceAmount}`;
+      const upiId = (typeof AXIS_CONFIG !== "undefined" && AXIS_CONFIG.UPI_ID) ? AXIS_CONFIG.UPI_ID : "";
+      document.getElementById("displayUpiId").innerText = upiId;
       const qrBox = document.getElementById("qrcode");
       qrBox.innerHTML = "";
-      const upiLink = `upi://pay?pa=${AXIS_CONFIG.UPI_ID}&pn=Krypton%20Axis&am=${advanceAmount}&cu=INR`;
-      new QRCode(qrBox, { text: upiLink, width: 160, height: 160 });
+      new QRCode(qrBox, { text: `upi://pay?pa=${upiId}&pn=Krypton%20Axis&am=${advanceAmount}&cu=INR`, width: 160, height: 160 });
     }
 
-    // Step 2 -> Step 3: Requires 12-digit UPI Ref before inserting into Supabase
     async function verifyAndCreateOrder() {
       if (!draftOrder) return;
       const refId = document.getElementById("paymentRefInput").value.trim();
-
-      if (!/^\d{12}$/.test(refId)) {
-        alert("Payment verification failed: Please scan the QR code, complete the payment, and enter the exact 12-digit UPI Reference / UTR number.");
-        return;
-      }
+      if (!/^\d{12}$/.test(refId)) return alert("Please enter the exact 12-digit UPI Reference / UTR number.");
 
       const btn = document.getElementById("submitFinalOrderBtn");
       btn.disabled = true;
       btn.innerText = "Submitting...";
-
       const combinedDetails = `${draftOrder.details} | Phone: ${draftOrder.phone}${draftOrder.email ? ` | Email: ${draftOrder.email}` : ""} | UPI Ref: ${refId}`;
 
-      const { data, error } = await supabaseClient
-        .from("orders")
-        .insert([{
-          service_name: draftOrder.service_name,
-          target_details: combinedDetails,
-          owner_permission_confirmed: true,
-          currency: draftOrder.currency,
-          total_amount: draftOrder.total_amount,
-          advance_paid: draftOrder.advance_paid,
-          payment_status: "Pending"
-        }])
-        .select()
-        .single();
+      const { data, error } = await sb.from("orders").insert([{
+        service_name: draftOrder.service_name,
+        target_details: combinedDetails,
+        owner_permission_confirmed: true,
+        currency: draftOrder.currency,
+        total_amount: draftOrder.total_amount,
+        advance_paid: draftOrder.advance_paid,
+        payment_status: "Pending"
+      }]).select().single();
 
       btn.disabled = false;
-      btn.innerText = "Verify Payment & Submit Order";
+      btn.innerText = "Verify & Submit Order";
+      if (error) return alert("Error creating order: " + error.message);
 
-      if (error) {
-        alert("Error creating order: " + error.message);
-        return;
-      }
-
-      const createdId = (data.order_id || data.id || "").toString();
       document.getElementById("orderStep2").classList.add("hidden");
       document.getElementById("orderStep3").classList.remove("hidden");
-      document.getElementById("confirmedOrderId").innerText = createdId.slice(0, 8).toUpperCase();
+      document.getElementById("confirmedOrderId").innerText = (data.order_id || data.id || "").toString().slice(0, 8).toUpperCase();
       draftOrder = null;
     }
 
     function openTrackModal() { document.getElementById("trackModal").classList.remove("hidden"); }
     function closeTrackModal() { document.getElementById("trackModal").classList.add("hidden"); }
 
-  async function searchClientOrders() {
+    async function searchClientOrders() {
       const query = document.getElementById("trackPhoneInput").value.trim();
       const box = document.getElementById("trackResults");
       if (!query) return;
-
       box.innerHTML = "<p>Searching...</p>";
+      const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false });
+      if (error) return box.innerHTML = `<p class="text-rose-500">${error.message}</p>`;
 
-      // Pehle orders fetch karein aur Phone Number ya Order ID (first 8 chars) dono se match karein
-      const { data, error } = await supabaseClient
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        box.innerHTML = `<p class="text-rose-400">${error.message}</p>`;
-        return;
-      }
-
-      const cleanQuery = query.toLowerCase();
-      const filteredOrders = (data || []).filter(o => {
-        const detailsMatch = (o.target_details || "").toLowerCase().includes(cleanQuery);
+      const q = query.toLowerCase();
+      const matches = (data || []).filter(o => {
         const fullId = (o.order_id || o.id || "").toString().toLowerCase();
-        const shortId = fullId.slice(0, 8);
-        return detailsMatch || fullId.startsWith(cleanQuery) || shortId === cleanQuery;
+        return (o.target_details || "").toLowerCase().includes(q) || fullId.startsWith(q) || fullId.slice(0, 8) === q;
       });
+      if (!matches.length) return box.innerHTML = `<p>No orders found matching "${query}".</p>`;
 
-      if (filteredOrders.length === 0) {
-        box.innerHTML = `<p class="text-slate-400">No orders found matching "${query}".</p>`;
-        return;
-      }
-
-      box.innerHTML = filteredOrders.map(o => {
+      box.innerHTML = matches.map(o => {
         const status = o.payment_status || o.status || "Pending";
         const report = o.deliverable_url || o.report_url || "";
-        const shortOrderId = (o.order_id || o.id || "").toString().slice(0, 8).toUpperCase();
+        const shortId = (o.order_id || o.id || "").toString().slice(0, 8).toUpperCase();
         return `
-          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3.5 space-y-1.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
             <div class="flex justify-between items-center">
-              <span class="font-bold text-white">${o.service_name} <span class="text-xs font-mono text-emerald-400">(#${shortOrderId})</span></span>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">${status}</span>
+              <span class="font-bold text-slate-900">${o.service_name} <span class="text-blue-600 font-mono">(#${shortId})</span></span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">${status}</span>
             </div>
-            <p class="text-slate-400">${o.target_details}</p>
-            ${report ? `<a href="${report}" target="_blank" class="inline-block text-emerald-400 font-bold underline pt-1">Download Completed Report →</a>` : `<p class="text-slate-500">Deliverable will appear here once completed.</p>`}
+            <p class="text-slate-500">${o.target_details}</p>
+            ${report ? `<a href="${report}" target="_blank" class="inline-block text-blue-600 font-bold underline">Download Report →</a>` : `<p class="text-slate-400">Deliverable will appear here once completed.</p>`}
           </div>
         `;
       }).join("");
     }
 
-    function openAuthModal() { document.getElementById("authModal").classList.remove("hidden"); }
-    function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (!session?.user) return;
+      const { data: profile } = await sb.from("profiles").select("password_set").eq("id", session.user.id).single();
+      if (window.location.hash.includes("type=invite") || (profile && profile.password_set === false)) {
+        document.getElementById("invitedStaffEmail").value = session.user.email;
+        document.getElementById("forcePasswordModal").classList.remove("hidden");
+      }
+    });
 
-    async function handleStaffLogin() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value.trim();
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return alert("Login failed: " + error.message);
+    async function completeFirstLoginPassword() {
+      const p1 = document.getElementById("firstLoginPassword").value;
+      const p2 = document.getElementById("firstLoginPasswordConfirm").value;
+      if (p1.length < 8) return alert("Password must be at least 8 characters.");
+      if (p1 !== p2) return alert("Passwords do not match.");
+      const { data, error } = await sb.auth.updateUser({ password: p1 });
+      if (error) return alert("Error: " + error.message);
+      await sb.from("profiles").update({ password_set: true }).eq("id", data.user.id);
+      document.getElementById("forcePasswordModal").classList.add("hidden");
       window.location.href = "dashboard.html";
     }
 
-   async function loginWithGoogle() {
-  const redirectUrl = new URL("dashboard.html", window.location.href).href;
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: redirectUrl }
-  });
-  if (error) alert("Google Login Error: " + error.message);
-}
     init();
-    async function checkOnboardingStatus(session) {
-  if (!session || !session.user) return;
-
-  const { data: profile } = await supabaseClient
-    .from("profiles")
-    .select("password_set, role")
-    .eq("id", session.user.id)
-    .single();
-
-  const isInviteUrl = window.location.hash.includes("type=invite");
-
-  if (isInviteUrl || (profile && profile.password_set === false)) {
-    document.getElementById("invitedStaffEmail").value = session.user.email;
-    document.getElementById("forcePasswordModal").classList.remove("hidden");
-  }
-}
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    checkOnboardingStatus(session);
-  }
-});
-
-async function completeFirstLoginPassword() {
-  const pass1 = document.getElementById("firstLoginPassword").value;
-  const pass2 = document.getElementById("firstLoginPasswordConfirm").value;
-
-  if (pass1.length < 8) {
-   alert("Password must be at least 8 characters long.");
-    return;
-  }
-  if (pass1 !== pass2) {
-    alert("Passwords do not match. Please try again.");
-    return;
-  }
-
-  const { data: userData, error: authError } = await supabaseClient.auth.updateUser({
-    password: pass1
-  });
-
-  if (authError) {
-    alert("Error: " + authError.message);
-    return;
-  }
-
-  await supabaseClient
-    .from("profiles")
-    .update({ password_set: true })
-    .eq("id", userData.user.id);
-
-  document.getElementById("forcePasswordModal").classList.add("hidden");
-  window.location.href = "dashboard.html";
-}
   </script>
-  <!-- Forced First-Login Password Setup Modal -->
-  <div id="forcePasswordModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-emerald-500/40 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div>
-        <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">First-Time Staff Onboarding</span>
-        <h3 class="text-lg font-bold text-white mt-1">Create Your Private Password</h3>
-        <p class="text-xs text-slate-400 mt-1">
-          Welcome to Krypton Axis. Set a private password that only you know.
-        </p>
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Staff Email</label>
-        <input id="invitedStaffEmail" type="text" disabled class="w-full bg-slate-950/60 border border-slate-800 rounded p-2.5 text-sm text-slate-400 cursor-not-allowed" />
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">New Private Password (min 8 characters)</label>
-        <input id="firstLoginPassword" type="password" placeholder="Enter strong password" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Confirm Password</label>
-        <input id="firstLoginPasswordConfirm" type="password" placeholder="Re-enter password" class="w-full bg-slate-950 border border-slate-700 rounded p-2.5 text-sm text-white focus:border-emerald-400 outline-none" />
-      </div>
-      <button onclick="completeFirstLoginPassword()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded text-sm transition">
-        Save Password & Enter Operations HQ
-      </button>
-    </div>
-  </div>
 </body>
 </html>
