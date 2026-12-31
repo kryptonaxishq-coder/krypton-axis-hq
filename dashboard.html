@@ -178,7 +178,6 @@
         .eq('id', currentUser.id)
         .single();
 
-      // Auto-create client profile if a brand-new user logs in via Google/Email
       if (!profile) {
         const autoName = currentUser.user_metadata?.full_name || currentUser.email.split('@')[0];
         await sb.from('profiles').upsert([{
