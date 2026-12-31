@@ -370,7 +370,14 @@
           title, meeting_code: code, host_id: me.id, host_name: myName, room_url: roomUrl, is_active: true
         }]);
         if (error) return alert(error.message);
-        await sendTelegramAlert(`<b>Google Meet Scheduled</b>\nHost: ${myName}\nTitle: ${title}\nCode: <code>${code}</code>`);
+                await sendTelegramAlert(
+          `🎥 <b>New Google Meet Started!</b>\n` +
+          `👤 Started by: <b>${myName}</b> (${myRole.toUpperCase()})\n` +
+          `📌 Title: ${title}\n` +
+          `🔑 Code: <code>${code}</code>\n` +
+          `🔗 Link: ${roomUrl}`
+        );
+New Workspace Upload
       }
 
       e.target.reset();
