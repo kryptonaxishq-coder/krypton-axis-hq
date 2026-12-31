@@ -43,7 +43,7 @@
         <a id="navDashboardBtn" href="dashboard.html" class="hidden px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
           Open Dashboard
         </a>
-        <button id="navClientSignInBtn" onclick="openClientAuthModal('signin')" class="px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+        <button id="navClientSignInBtn" onclick="openClientAuthModal('login')" class="px-4 py-2 text-xs font-bold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
           Sign In
         </button>
         <button id="navStaffBtn" onclick="openStaffAuthModal()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
@@ -108,7 +108,7 @@
         <ul class="space-y-2 text-xs text-slate-600">
           <li><a href="#services" class="hover:text-blue-600">Browse Services</a></li>
           <li><button onclick="openTrackModal()" class="hover:text-blue-600">Track Your Order</button></li>
-          <li><button onclick="openClientAuthModal('signin')" class="hover:text-blue-600">Client Account Portal</button></li>
+          <li><button onclick="openClientAuthModal('login')" class="hover:text-blue-600">Client Sign In</button></li>
           <li><button onclick="openStaffAuthModal()" class="hover:text-blue-600">Staff Login</button></li>
         </ul>
       </div>
@@ -129,89 +129,111 @@
     </div>
   </footer>
 
-  <!-- Client Sign In / Create Account Modal (Clean Reference Style) -->
+  <!-- Client Sign In / Sign Up Modal (Opens on Login FIRST with "Don't have an account? Sign Up") -->
   <div id="clientAuthModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-[440px] w-full p-6 sm:p-8 shadow-2xl relative">
       <button onclick="closeClientAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
 
       <div class="text-center mb-5">
         <div class="text-2xl font-extrabold text-slate-900">Krypton<span class="text-blue-600">Axis</span></div>
-        <p class="text-xs text-slate-500 mt-1">Access your orders, invoices, and project vault</p>
+        <p class="text-xs text-slate-400 mt-1">Access your account, orders, and project updates</p>
       </div>
 
       <!-- Tabs -->
-      <div class="grid grid-cols-2 border-b border-slate-200 mb-5 text-sm font-semibold">
-        <button id="tabSignIn" onclick="switchAuthTab('signin')" class="pb-2.5 border-b-2 border-blue-600 text-blue-600">Sign In</button>
-        <button id="tabSignUp" onclick="switchAuthTab('signup')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Create Account</button>
+      <div class="grid grid-cols-2 border-b border-slate-200 mb-5 text-xs sm:text-sm font-semibold">
+        <button id="tabClientLogin" onclick="switchClientTab('login')" class="pb-2.5 border-b-2 border-blue-600 text-blue-600 transition">Sign In</button>
+        <button id="tabClientSignup" onclick="switchClientTab('signup')" class="pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-700 transition">Create Account</button>
       </div>
 
-      <!-- Sign In Form -->
-      <div id="clientSignInForm" class="space-y-3.5">
+      <!-- 1. Login Form (Default) -->
+      <form id="clientLoginForm" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-          <input id="clientLoginEmail" type="email" placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email <span class="text-rose-500">*</span></label>
+          <input id="clientLoginEmail" type="email" required placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-          <input id="clientLoginPassword" type="password" placeholder="Enter your password" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
+          <input id="clientLoginPassword" type="password" required placeholder="Enter your password" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 outline-none" />
         </div>
-        <button onclick="handleClientSignIn()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-sm">
+        <button id="clientLoginBtn" type="submit" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm tracking-wide uppercase shadow-sm transition">
           Sign In
         </button>
-      </div>
+        <p class="text-center text-xs text-slate-500 pt-2">
+          Don't have an account?
+          <button type="button" onclick="switchClientTab('signup')" class="font-bold text-blue-600 hover:underline">Sign Up</button>
+        </p>
+      </form>
 
-      <!-- Create Account Form -->
-      <div id="clientSignUpForm" class="hidden space-y-3.5">
+      <!-- 2. Create Account Form -->
+      <form id="clientSignupForm" class="hidden space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-          <input id="regName" type="text" placeholder="Enter full name" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+          <input id="regName" type="text" required placeholder="Enter full name" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-600 outline-none" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-            <input id="regEmail" type="email" placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email <span class="text-rose-500">*</span></label>
+            <input id="regEmail" type="email" required placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-600 outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone *</label>
-            <input id="regPhone" type="tel" placeholder="Mobile Number" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone <span class="text-rose-500">*</span></label>
+            <input id="regPhone" type="tel" required placeholder="Mobile Number" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-600 outline-none" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
-            <input id="regPassword" type="password" placeholder="Min 6 chars" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
+            <input id="regPassword" type="password" required placeholder="Create Password" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-600 outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm *</label>
-            <input id="regPasswordConfirm" type="password" placeholder="Confirm" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-blue-600 outline-none" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm <span class="text-rose-500">*</span></label>
+            <input id="regPasswordConfirm" type="password" required placeholder="Confirm" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-600 outline-none" />
           </div>
         </div>
-        <button id="regSubmitBtn" onclick="handleClientSignUp()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-sm">
-          Create Account
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Security Question <span class="text-rose-500">*</span></label>
+          <select id="regQuestion" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:bg-white focus:border-blue-600 outline-none">
+            <option value="">-- Select Question for Password Recovery --</option>
+            <option value="What is your first school name?">What is your first school name?</option>
+            <option value="What is your nickname?">What is your nickname?</option>
+            <option value="What city were you born in?">What city were you born in?</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Answer <span class="text-rose-500">*</span></label>
+            <input id="regAnswer" type="text" required placeholder="Answer" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-600 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Security PIN <span class="text-rose-500">*</span></label>
+            <input id="regPin" type="password" inputmode="numeric" minlength="4" maxlength="6" required placeholder="4-6 Digit PIN" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-blue-600 outline-none" />
+          </div>
+        </div>
+        <button id="regSubmitBtn" type="submit" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm tracking-wide uppercase shadow-sm transition">
+          Register Account
         </button>
-      </div>
+        <p class="text-center text-xs text-slate-500 pt-1">
+          Already have an account?
+          <button type="button" onclick="switchClientTab('login')" class="font-bold text-blue-600 hover:underline">Sign In</button>
+        </p>
+      </form>
 
-      <div class="mt-4 pt-4 border-t border-slate-100">
-        <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 flex items-center justify-center gap-2.5 transition">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google">
-          Continue with Google
-        </button>
-      </div>
+      <p id="clientAuthStatus" class="hidden mt-3 text-xs text-center font-medium px-3 py-2 rounded-lg"></p>
     </div>
   </div>
 
-  <!-- Staff / Admin Login Modal -->
+  <!-- Staff / Admin Portal Login Modal (Includes Continue with Google) -->
   <div id="staffAuthModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-4">
       <div class="flex justify-between items-center">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Staff Login</h3>
-          <p class="text-xs text-slate-500">Authorized Krypton Axis team members only</p>
+          <h3 class="text-lg font-bold text-slate-900">Staff & Admin Portal</h3>
+          <p class="text-xs text-slate-500">Authorized Krypton Axis personnel only</p>
         </div>
         <button onclick="closeStaffAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl">×</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Staff Email</label>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Staff Email Address</label>
         <input id="staffEmail" type="email" placeholder="staff@kryptonaxis.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
       </div>
       <div>
@@ -219,7 +241,16 @@
         <input id="staffPassword" type="password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:border-blue-600 outline-none" />
       </div>
       <button onclick="handleStaffLogin()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg text-sm transition">
-        Login to Team Dashboard
+        Login to Operations HQ
+      </button>
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="px-3 text-[11px] text-slate-400 font-medium">OR</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+      <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 flex items-center justify-center gap-2.5 transition">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google">
+        Continue with Google
       </button>
     </div>
   </div>
@@ -307,7 +338,7 @@
   <div id="forcePasswordModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div>
-        <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold">First-Time Setup</span>
+        <span class="text-[11px] uppercase tracking-wider text-blue-600 font-bold">First-Time Staff Onboarding</span>
         <h3 class="text-lg font-bold text-slate-900 mt-1">Create Your Private Password</h3>
       </div>
       <input id="invitedStaffEmail" type="text" disabled class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-sm text-slate-500 cursor-not-allowed" />
@@ -320,12 +351,10 @@
   </div>
 
   <script>
-    // Fixed pages.dev redirect URL (change here later when switching to custom domain)
-    const SITE_ORIGIN = "https://krypton-axis.pages.dev";
-    const DASHBOARD_REDIRECT_URL = `${SITE_ORIGIN}/dashboard.html`;
-
+    const REDIRECT_URL = "https://krypton-axis.pages.dev/dashboard.html";
     const SUPABASE_URL = "https://hmaacrysitvzmokumlmq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_4iRVTr6nnP_txa8jCR7gUw_oiZirI00";
+
     const sb = (typeof supabaseClient !== "undefined")
       ? supabaseClient
       : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -358,11 +387,9 @@
     function setCategory(cat) {
       currentCategory = cat;
       document.querySelectorAll(".cat-pill").forEach(btn => {
-        if (btn.getAttribute("data-cat") === cat) {
-          btn.className = "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white border border-blue-600 transition";
-        } else {
-          btn.className = "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition";
-        }
+        btn.className = btn.getAttribute("data-cat") === cat
+          ? "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white border border-blue-600 transition"
+          : "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition";
       });
       renderServices();
     }
@@ -380,10 +407,8 @@
         const searchOk = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
         return catOk && searchOk;
       });
-
       document.getElementById("serviceCount").innerText = `${filtered.length} Service${filtered.length === 1 ? "" : "s"}`;
-      const grid = document.getElementById("servicesGrid");
-      grid.innerHTML = filtered.map(s => {
+      document.getElementById("servicesGrid").innerHTML = filtered.map(s => {
         const priceDisplay = currentCurrency === "INR" ? `₹${s.inr.toLocaleString("en-IN")}` : `$${s.usd}`;
         return `
           <div class="bg-white border border-slate-200 hover:border-blue-300 hover:shadow-md rounded-2xl p-6 flex flex-col justify-between transition">
@@ -400,83 +425,89 @@
                 <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Starting at</p>
                 <span class="text-xl font-extrabold text-slate-900">${priceDisplay}</span>
               </div>
-              <button onclick="startOrder(${s.idx})" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg transition">
-                Book Now
-              </button>
+              <button onclick="startOrder(${s.idx})" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg transition">Book Now</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    // Auth Modal Controls
-    function openClientAuthModal(tab = "signin") {
-      switchAuthTab(tab);
+    // Client Auth Modal Controls
+    function showClientStatus(msg, isError = false) {
+      const el = document.getElementById("clientAuthStatus");
+      el.textContent = msg;
+      el.className = isError
+        ? "mt-3 text-xs text-center font-medium px-3 py-2 rounded-lg bg-rose-50 text-rose-600 border border-rose-200"
+        : "mt-3 text-xs text-center font-medium px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200";
+    }
+
+    function openClientAuthModal(tab = "login") {
+      switchClientTab(tab);
       document.getElementById("clientAuthModal").classList.remove("hidden");
     }
     function closeClientAuthModal() { document.getElementById("clientAuthModal").classList.add("hidden"); }
-    function switchAuthTab(tab) {
-      const isIn = tab === "signin";
-      document.getElementById("clientSignInForm").classList.toggle("hidden", !isIn);
-      document.getElementById("clientSignUpForm").classList.toggle("hidden", isIn);
-      document.getElementById("tabSignIn").className = isIn ? "pb-2.5 border-b-2 border-blue-600 text-blue-600" : "pb-2.5 border-b-2 border-transparent text-slate-500";
-      document.getElementById("tabSignUp").className = !isIn ? "pb-2.5 border-b-2 border-blue-600 text-blue-600" : "pb-2.5 border-b-2 border-transparent text-slate-500";
+
+    function switchClientTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("clientLoginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("clientSignupForm").classList.toggle("hidden", isLogin);
+      document.getElementById("clientAuthStatus").classList.add("hidden");
+      document.getElementById("tabClientLogin").className = isLogin ? "pb-2.5 border-b-2 border-blue-600 text-blue-600 transition" : "pb-2.5 border-b-2 border-transparent text-slate-400";
+      document.getElementById("tabClientSignup").className = !isLogin ? "pb-2.5 border-b-2 border-blue-600 text-blue-600 transition" : "pb-2.5 border-b-2 border-transparent text-slate-400";
     }
 
-    async function handleClientSignIn() {
+    document.getElementById("clientLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("clientLoginBtn");
       const email = document.getElementById("clientLoginEmail").value.trim();
       const password = document.getElementById("clientLoginPassword").value;
+      btn.disabled = true; btn.textContent = "Signing in...";
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return alert("Sign In failed: " + error.message);
-      window.location.href = "dashboard.html";
-    }
+      btn.disabled = false; btn.textContent = "Sign In";
+      if (error) return showClientStatus(error.message, true);
+      window.location.href = REDIRECT_URL;
+    });
 
-    async function handleClientSignUp() {
+    document.getElementById("clientSignupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const fullName = document.getElementById("regName").value.trim();
       const email = document.getElementById("regEmail").value.trim();
       const phone = document.getElementById("regPhone").value.trim();
-      const pass = document.getElementById("regPassword").value;
-      const pass2 = document.getElementById("regPasswordConfirm").value;
+      const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regPasswordConfirm").value;
+      const securityQuestion = document.getElementById("regQuestion").value;
+      const securityAnswer = document.getElementById("regAnswer").value.trim();
+      const securityPin = document.getElementById("regPin").value.trim();
 
-      if (!fullName || !email || !phone) return alert("Please fill all required fields.");
-      if (pass.length < 6) return alert("Password must be at least 6 characters.");
-      if (pass !== pass2) return alert("Passwords do not match.");
+      if (password.length < 6) return showClientStatus("Password must be at least 6 characters.", true);
+      if (password !== confirm) return showClientStatus("Passwords do not match.", true);
+      if (!/^\d{4,6}$/.test(securityPin)) return showClientStatus("Security PIN must be 4 to 6 digits.", true);
 
       const btn = document.getElementById("regSubmitBtn");
-      btn.disabled = true;
-      btn.innerText = "Creating account...";
-
+      btn.disabled = true; btn.textContent = "Creating account...";
       const { data, error } = await sb.auth.signUp({
         email,
-        password: pass,
+        password,
         options: {
-          emailRedirectTo: DASHBOARD_REDIRECT_URL,
-          data: { full_name: fullName, phone }
+          emailRedirectTo: REDIRECT_URL,
+          data: { full_name: fullName, phone, security_question: securityQuestion, security_answer: securityAnswer, security_pin: securityPin }
         }
       });
-
-      btn.disabled = false;
-      btn.innerText = "Create Account";
-
-      if (error) return alert("Account creation failed: " + error.message);
+      btn.disabled = false; btn.textContent = "Register Account";
+      if (error) return showClientStatus(error.message, true);
 
       if (data.user) {
-        await sb.from("profiles").upsert([{
-          id: data.user.id,
-          full_name: fullName,
-          role: "client",
-          password_set: true
-        }]);
+        await sb.from("profiles").upsert([{ id: data.user.id, full_name: fullName, role: "client", password_set: true }]);
       }
-
       if (data.session) {
-        window.location.href = "dashboard.html";
+        window.location.href = REDIRECT_URL;
       } else {
-        alert("Account created! Please check your email to confirm, then Sign In.");
-        switchAuthTab("signin");
+        showClientStatus("Account created! Please check your email to verify, then Sign In.", false);
+        switchClientTab("login");
       }
-    }
+    });
 
+    // Staff Auth Modal (Includes Continue with Google)
     function openStaffAuthModal() { document.getElementById("staffAuthModal").classList.remove("hidden"); }
     function closeStaffAuthModal() { document.getElementById("staffAuthModal").classList.add("hidden"); }
 
@@ -485,13 +516,13 @@
       const password = document.getElementById("staffPassword").value.trim();
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return alert("Staff login failed: " + error.message);
-      window.location.href = "dashboard.html";
+      window.location.href = REDIRECT_URL;
     }
 
     async function loginWithGoogle() {
       const { error } = await sb.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: DASHBOARD_REDIRECT_URL }
+        options: { redirectTo: REDIRECT_URL }
       });
       if (error) alert("Google Login Error: " + error.message);
     }
@@ -511,10 +542,7 @@
       document.getElementById("orderModal").classList.remove("hidden");
     }
     function closeOrderModal() { document.getElementById("orderModal").classList.add("hidden"); }
-    function backToStep1() {
-      document.getElementById("orderStep2").classList.add("hidden");
-      document.getElementById("orderStep1").classList.remove("hidden");
-    }
+    function backToStep1() { document.getElementById("orderStep2").classList.add("hidden"); document.getElementById("orderStep1").classList.remove("hidden"); }
 
     function proceedToQrPayment() {
       const phone = document.getElementById("clientPhone").value.trim();
@@ -545,8 +573,7 @@
       if (!/^\d{12}$/.test(refId)) return alert("Please enter the exact 12-digit UPI Reference / UTR number.");
 
       const btn = document.getElementById("submitFinalOrderBtn");
-      btn.disabled = true;
-      btn.innerText = "Submitting...";
+      btn.disabled = true; btn.innerText = "Submitting...";
       const combinedDetails = `${draftOrder.details} | Phone: ${draftOrder.phone}${draftOrder.email ? ` | Email: ${draftOrder.email}` : ""} | UPI Ref: ${refId}`;
 
       const { data, error } = await sb.from("orders").insert([{
@@ -559,8 +586,7 @@
         payment_status: "Pending"
       }]).select().single();
 
-      btn.disabled = false;
-      btn.innerText = "Verify & Submit Order";
+      btn.disabled = false; btn.innerText = "Verify & Submit Order";
       if (error) return alert("Error creating order: " + error.message);
 
       document.getElementById("orderStep2").classList.add("hidden");
@@ -622,7 +648,7 @@
       if (error) return alert("Error: " + error.message);
       await sb.from("profiles").update({ password_set: true }).eq("id", data.user.id);
       document.getElementById("forcePasswordModal").classList.add("hidden");
-      window.location.href = "dashboard.html";
+      window.location.href = REDIRECT_URL;
     }
 
     init();
