@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krypton Axis — Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 15%, rgba(236, 72, 153, 0.12), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 38%),
+        #f8fafc;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen p-4 sm:p-8 antialiased">
+
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Vibrant Header & Quick Actions -->
+    <div class="bg-white/85 backdrop-blur-xl border border-white rounded-3xl p-5 shadow-lg shadow-indigo-500/5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white flex items-center justify-center font-display font-bold text-lg shadow-md shadow-indigo-500/30">
+          K
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900 leading-tight">
+            Team <span class="bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text text-transparent">Workspace</span>
+          </h1>
+          <p id="meText" class="text-xs font-medium text-slate-500">Connecting...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="openBox('uploadBox')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-md shadow-indigo-500/25 hover:-translate-y-0.5 transition">
+          + Upload Project
+        </button>
+        <button id="createMeetBtn" onclick="openBox('createBox')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-rose-500 hover:from-fuchsia-700 hover:to-rose-600 text-white text-xs font-bold shadow-md shadow-fuchsia-500/25 hover:-translate-y-0.5 transition">
+          + New Google Meet
+        </button>
+        <button onclick="openBox('joinBox')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold shadow-sm hover:-translate-y-0.5 transition">
+          Join Meeting
+        </button>
+        <a href="dashboard.html" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          ← Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Join Request Notification Banner (For Host / Admin) -->
+    <div id="requestsArea" class="hidden bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-xs font-bold text-amber-800 uppercase tracking-wider">Pending Meeting Join Requests</p>
+        <button onclick="loadRequests()" class="text-[11px] font-bold text-amber-700 hover:underline">Refresh</button>
+      </div>
+      <div id="requestsList" class="space-y-2"></div>
+    </div>
+
+    <!-- Active Google Meet Card -->
+    <div id="activeMeeting" class="hidden bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white rounded-3xl p-6 shadow-xl shadow-indigo-500/25 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="inline-block text-[10px] font-bold uppercase tracking-widest bg-white/20 px-2.5 py-0.5 rounded-full">
+          Live Google Meet
+        </span>
+        <h2 id="amTitle" class="text-xl font-bold mt-2">Team Sync</h2>
+        <div class="flex items-center gap-2 mt-1.5">
+          <span class="text-xs text-indigo-100">Code:</span>
+          <span id="amCode" class="font-mono font-bold text-xs bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">KA-0000</span>
+          <button onclick="copyMeetingCode()" class="text-[11px] font-bold bg-white/15 hover:bg-white/30 px-2.5 py-1 rounded-lg transition">
+            Copy
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <a id="amLink" href="#" target="_blank" class="px-5 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs shadow-md transition">
+          Open Google Meet →
+        </a>
+        <button onclick="document.getElementById('activeMeeting').classList.add('hidden')" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- Projects & Files Area -->
+    <div class="bg-white/90 backdrop-blur-xl border border-white rounded-3xl p-6 shadow-lg shadow-slate-200/60 min-h-[430px] space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Project Files</h2>
+          <p id="fileCount" class="text-xs font-medium text-indigo-600">0 files uploaded</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="searchFiles" oninput="renderFiles()" type="text" placeholder="Search projects..." class="flex-1 sm:w-60 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition" />
+          <button onclick="loadFiles()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div id="filesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="col-span-full bg-gradient-to-br from-indigo-50/60 to-fuchsia-50/60 border-2 border-dashed border-indigo-200 rounded-2xl p-12 text-center">
+          <p class="text-sm font-bold text-slate-700">No projects uploaded yet</p>
+          <p class="text-xs text-slate-500 mt-1">Click <b class="text-indigo-600">+ Upload Project</b> to share your first file with the team.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Upload Modal -->
+  <div id="uploadBox" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-indigo-100">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Upload Project</h3>
+        <button onclick="closeBox('uploadBox')" class="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold">×</button>
+      </div>
+      <form id="uploadForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Project Title *</label>
+          <input id="fTitle" type="text" required placeholder="e.g., Security Audit Draft" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Note (Optional)</label>
+          <input id="fNote" type="text" placeholder="Short description..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Select File *</label>
+          <input id="fFile" type="file" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold" />
+        </div>
+        <button id="fBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition">
+          Upload to Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Google Meet Modal -->
+  <div id="createBox" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-fuchsia-100">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Share Google Meet</h3>
+        <button onclick="closeBox('createBox')" class="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold">×</button>
+      </div>
+      <form id="createForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Meeting Title *</label>
+          <input id="mTitle" type="text" required placeholder="e.g., Daily Sprint Sync" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm outline-none focus:bg-white focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-100" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google Meet Link *</label>
+          <input id="mUrl" type="url" required placeholder="https://meet.google.com/xxx-xxxx-xxx" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm outline-none focus:bg-white focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-100" />
+          <a href="https://meet.google.com/new" target="_blank" class="inline-block mt-1.5 text-[11px] font-bold text-fuchsia-600 hover:underline">
+            + Create instant Google Meet link
+          </a>
+        </div>
+        <button id="mBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-rose-500 hover:from-fuchsia-700 hover:to-rose-600 text-white text-xs font-bold shadow-md shadow-fuchsia-500/20 transition">
+          Save & Generate Code
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Join Meeting Modal -->
+  <div id="joinBox" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-indigo-100">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-900">Join Google Meet</h3>
+        <button onclick="closeBox('joinBox')" class="h-8 w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold">×</button>
+      </div>
+      <form id="joinForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Meeting Code *</label>
+          <input id="jCode" type="text" required placeholder="e.g., KA-4829" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm font-mono font-bold uppercase outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+        <p id="jStatus" class="hidden text-xs font-semibold p-2.5 rounded-xl"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition">
+          Request to Join
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://hmaacrysitvzmokumlmq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_4iRVTr6nnP_txa8jCR7gUw_oiZirI00';
+    const TELEGRAM_BOT_TOKEN = '9298833493:AAFCoUs6Ppug6YtLztmhy5kROxtxjScfXT0';
+    const TELEGRAM_CHAT_ID = '-1006035616278';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const STAFF_ROLES = ['ceo', 'admin', 'order_manager', 'om', 'staff', 'intern'];
+    const HOST_ROLES = ['ceo', 'admin', 'order_manager', 'om'];
+
+    let me = null, myName = 'Staff', myRole = 'staff', canHost = false, isPreview = false;
+    let allFiles = [];
+
+    const openBox = (id) => document.getElementById(id).classList.remove('hidden');
+    const closeBox = (id) => document.getElementById(id).classList.add('hidden');
+
+    async function sendTelegramAlert(message) {
+      if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+      try {
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'HTML' })
+        });
+      } catch (e) {
+        console.warn('Telegram alert failed:', e);
+      }
+    }
+
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+
+      if (!session) {
+        isPreview = true;
+        document.getElementById('meText').textContent = 'Preview Mode — Open on live site & log in to sync';
+        return;
+      }
+
+      me = session.user;
+      const { data: profile } = await sb.from('profiles').select('*').eq('id', me.id).single();
+      myRole = (profile?.role || 'client').toLowerCase().trim();
+      myName = profile?.full_name || me.email.split('@')[0];
+
+      if (!STAFF_ROLES.includes(myRole)) {
+        document.getElementById('meText').textContent = 'Access restricted to Krypton Axis staff.';
+        document.getElementById('createMeetBtn').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('meText').textContent = `${myName} • ${myRole.toUpperCase()}`;
+      canHost = HOST_ROLES.includes(myRole) || profile?.can_create_meeting === true;
+
+      if (!canHost) {
+        document.getElementById('createMeetBtn').classList.add('hidden');
+      } else {
+        loadRequests();
+        sb.channel('reqs-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'meeting_join_requests' }, loadRequests)
+          .subscribe();
+      }
+
+      loadFiles();
+    }
+
+    // ---------- UPLOAD & MANAGE FILES ----------
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isPreview) return alert('Please log in on the live site to upload files.');
+
+      const title = document.getElementById('fTitle').value.trim();
+      const notes = document.getElementById('fNote').value.trim();
+      const file = document.getElementById('fFile').files[0];
+      if (!file) return;
+
+      const btn = document.getElementById('fBtn');
+      btn.disabled = true; btn.textContent = 'Uploading...';
+
+      const path = `${me.id}/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+      const { error: upErr } = await sb.storage.from('workspace_uploads').upload(path, file);
+      if (upErr) {
+        btn.disabled = false; btn.textContent = 'Upload to Workspace';
+        return alert('Storage error: ' + upErr.message);
+      }
+
+      const { data: pub } = sb.storage.from('workspace_uploads').getPublicUrl(path);
+      const { error: dbErr } = await sb.from('workspace_uploads').insert([{
+        title, notes, file_name: file.name, file_url: pub.publicUrl, uploaded_by: me.id, uploader_name: myName
+      }]);
+
+      btn.disabled = false; btn.textContent = 'Upload to Workspace';
+      if (dbErr) return alert('Database error: ' + dbErr.message);
+
+      await sendTelegramAlert(`<b>New Workspace Upload</b>\nBy: ${myName}\nTitle: ${title}\nFile: ${file.name}`);
+
+      e.target.reset();
+      closeBox('uploadBox');
+      loadFiles();
+    });
+
+    async function loadFiles() {
+      if (isPreview) return;
+      const { data, error } = await sb.from('workspace_uploads').select('*').order('created_at', { ascending: false });
+      if (error) {
+        document.getElementById('filesGrid').innerHTML = `<p class="text-xs text-rose-500">${error.message}</p>`;
+        return;
+      }
+      allFiles = data || [];
+      renderFiles();
+    }
+
+    function renderFiles() {
+      const q = (document.getElementById('searchFiles').value || '').toLowerCase().trim();
+      const filtered = allFiles.filter(f =>
+        !q ||
+        (f.title || '').toLowerCase().includes(q) ||
+        (f.notes || '').toLowerCase().includes(q) ||
+        (f.uploader_name || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('fileCount').textContent = `${filtered.length} file${filtered.length === 1 ? '' : 's'} uploaded`;
+      const grid = document.getElementById('filesGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-10 text-center text-xs font-medium text-slate-400">No matching files found.</div>`;
+        return;
+      }
+
+      const accents = [
+        'from-indigo-500 to-violet-500',
+        'from-fuchsia-500 to-rose-500',
+        'from-emerald-500 to-teal-500',
+        'from-amber-500 to-orange-500',
+        'from-sky-500 to-blue-600'
+      ];
+
+      grid.innerHTML = filtered.map((f, i) => {
+        const canDelete = canHost || (me && f.uploaded_by === me.id);
+        const bar = accents[i % accents.length];
+        return `
+          <div class="group relative bg-white border border-slate-200/80 hover:border-indigo-300 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition flex flex-col justify-between">
+            <div class="h-1.5 w-full bg-gradient-to-r ${bar}"></div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${f.uploader_name || 'Staff'}</span>
+                  ${canDelete ? `<button onclick="deleteFile('${f.id}')" class="text-[11px] text-rose-500 hover:underline font-bold">Delete</button>` : ''}
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mt-2.5">${f.title || f.file_name}</h3>
+                ${f.notes ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed">${f.notes}</p>` : ''}
+              </div>
+              <a href="${f.file_url}" target="_blank" class="text-center py-2 rounded-xl bg-slate-100 group-hover:bg-gradient-to-r group-hover:from-indigo-600 group-hover:to-violet-600 text-indigo-700 group-hover:text-white font-bold text-xs transition">
+                Open / Download →
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteFile(id) {
+      if (!confirm('Delete this project file record?')) return;
+      await sb.from('workspace_uploads').delete().eq('id', id);
+      loadFiles();
+    }
+
+    // ---------- SHARE GOOGLE MEET ----------
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('mTitle').value.trim();
+      const roomUrl = document.getElementById('mUrl').value.trim();
+
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'KA-';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+
+      if (!isPreview) {
+        const { error } = await sb.from('workspace_meetings').insert([{
+          title, meeting_code: code, host_id: me.id, host_name: myName, room_url: roomUrl, is_active: true
+        }]);
+        if (error) return alert(error.message);
+        await sendTelegramAlert(`<b>Google Meet Scheduled</b>\nHost: ${myName}\nTitle: ${title}\nCode: <code>${code}</code>`);
+      }
+
+      e.target.reset();
+      closeBox('createBox');
+      showMeeting(title, code, roomUrl);
+    });
+
+    function showMeeting(title, code, url) {
+      document.getElementById('amTitle').textContent = title;
+      document.getElementById('amCode').textContent = code;
+      document.getElementById('amLink').href = url;
+      document.getElementById('activeMeeting').classList.remove('hidden');
+    }
+
+    function copyMeetingCode() {
+      const code = document.getElementById('amCode').textContent;
+      navigator.clipboard.writeText(code).then(() => alert(`Copied meeting code: ${code}`));
+    }
+
+    // ---------- JOIN MEETING ----------
+    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isPreview) return alert('Please log in on the live site to join meetings.');
+
+      const code = document.getElementById('jCode').value.trim().toUpperCase();
+      const status = document.getElementById('jStatus');
+
+      const { data: meeting } = await sb.from('workspace_meetings').select('*').eq('meeting_code', code).eq('is_active', true).single();
+      if (!meeting) {
+        status.textContent = 'Invalid or expired meeting code.';
+        status.className = 'text-xs font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200';
+        return;
+      }
+
+      const { data: req, error } = await sb.from('meeting_join_requests').insert([{
+        meeting_code: code, requester_id: me.id, requester_name: myName, status: 'pending'
+      }]).select().single();
+      if (error) return alert(error.message);
+
+      await sendTelegramAlert(`<b>Meeting Join Request</b>\n<b>${myName}</b> is trying to join meeting <code>${code}</code>`);
+
+      status.textContent = 'Request sent! Waiting for host approval...';
+      status.className = 'text-xs font-semibold p-2.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200';
+
+      sb.channel('r-' + req.id)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'meeting_join_requests', filter: `id=eq.${req.id}` }, (p) => {
+          if (p.new.status === 'approved') {
+            closeBox('joinBox');
+            showMeeting(meeting.title, meeting.meeting_code, meeting.room_url);
+          } else if (p.new.status === 'rejected') {
+            status.textContent = 'Your request was declined by the host.';
+            status.className = 'text-xs font-semibold p-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200';
+          }
+        })
+        .subscribe();
+    });
+
+    // ---------- HOST APPROVALS ----------
+    async function loadRequests() {
+      const { data } = await sb.from('meeting_join_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false });
+      const area = document.getElementById('requestsArea');
+      const list = document.getElementById('requestsList');
+      if (!data?.length) return area.classList.add('hidden');
+      area.classList.remove('hidden');
+      list.innerHTML = data.map(r => `
+        <div class="bg-white border border-amber-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+          <span><b>${r.requester_name}</b> is trying to join <b class="font-mono text-indigo-600">${r.meeting_code}</b></span>
+          <div class="flex gap-1.5">
+            <button onclick="decide('${r.id}','approved')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold transition">Approve</button>
+            <button onclick="decide('${r.id}','rejected')" class="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg font-bold transition">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function decide(id, status) {
+      await sb.from('meeting_join_requests').update({ status }).eq('id', id);
+      loadRequests();
+    }
+
+    init();
+  </script>
+</body>
+</html>
