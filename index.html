@@ -354,6 +354,26 @@
     const REDIRECT_URL = "https://krypton-axis.pages.dev/dashboard.html";
     const SUPABASE_URL = "https://hmaacrysitvzmokumlmq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_4iRVTr6nnP_txa8jCR7gUw_oiZirI00";
+    const TELEGRAM_BOT_TOKEN = "9298833493:AAFCoUs6Ppug6YtLztmhy5kROxtxjScfXT0";
+const TELEGRAM_CHAT_ID = "-1006035616278";
+
+async function sendTelegramAlert(message) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: message,
+        parse_mode: "HTML"
+      })
+    });
+  } catch (err) {
+    console.warn("Telegram alert failed:", err);
+  }
+}
+
 
     const sb = (typeof supabaseClient !== "undefined")
       ? supabaseClient
@@ -588,6 +608,11 @@
 
       btn.disabled = false; btn.innerText = "Verify & Submit Order";
       if (error) return alert("Error creating order: " + error.message);
+      const shortOrderId = (data.order_id || data.id || "").toString().slice(0, 8).toUpperCase();
+await sendTelegramAlert(
+  `🆕 <b>New Order Booked (Website)</b>\nID: #${shortOrderId}\nService: ${draftOrder.service_name}\nPhone: ${draftOrder.phone}\nTotal: ${draftOrder.currency} ${draftOrder.total_amount}\nUPI Ref: ${refId}`
+);
+
 
       document.getElementById("orderStep2").classList.add("hidden");
       document.getElementById("orderStep3").classList.remove("hidden");
