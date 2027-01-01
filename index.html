@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Krypton Axis — Digital Engineering & Security Studio</title>
-<meta name="description" content="Krypton Axis offers website creation, website security audits, custom web & Android PWAs, private business AI bots, and workflow automation." />
+  <meta name="description" content="Krypton Axis offers website creation, website security audits, custom web & Android PWAs, private business AI bots, and workflow automation." />
   <meta name="robots" content="index, follow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -355,25 +355,24 @@
     const SUPABASE_URL = "https://hmaacrysitvzmokumlmq.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_4iRVTr6nnP_txa8jCR7gUw_oiZirI00";
     const TELEGRAM_BOT_TOKEN = "9298833493:AAFCoUs6Ppug6YtLztmhy5kROxtxjScfXT0";
-const TELEGRAM_CHAT_ID = "-1006035616278";
+    const TELEGRAM_CHAT_ID = "-1006035616278";
 
-async function sendTelegramAlert(message) {
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-  try {
-    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text: message,
-        parse_mode: "HTML"
-      })
-    });
-  } catch (err) {
-    console.warn("Telegram alert failed:", err);
-  }
-}
-
+    async function sendTelegramAlert(message) {
+      if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+      try {
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text: message,
+            parse_mode: "HTML"
+          })
+        });
+      } catch (err) {
+        console.warn("Telegram alert failed:", err);
+      }
+    }
 
     const sb = (typeof supabaseClient !== "undefined")
       ? supabaseClient
@@ -393,15 +392,25 @@ async function sendTelegramAlert(message) {
     let currentCategory = "All";
     let selectedService = null;
     let draftOrder = null;
+    let pendingOrderIdx = null;
+    let currentUser = null;
 
     async function init() {
       const { data: { user } } = await sb.auth.getUser();
-      if (user) {
+      currentUser = user || null;
+      if (currentUser) {
         document.getElementById("navClientSignInBtn").classList.add("hidden");
         document.getElementById("navStaffBtn").classList.add("hidden");
         document.getElementById("navDashboardBtn").classList.remove("hidden");
       }
       renderServices();
+
+      // Resume booking modal automatically if user returned from auth redirect
+      const savedIdx = sessionStorage.getItem("pendingOrderIdx");
+      if (currentUser && savedIdx !== null) {
+        sessionStorage.removeItem("pendingOrderIdx");
+        openOrderModalForIndex(Number(savedIdx));
+      }
     }
 
     function setCategory(cat) {
@@ -476,16 +485,35 @@ async function sendTelegramAlert(message) {
       document.getElementById("tabClientSignup").className = !isLogin ? "pb-2.5 border-b-2 border-blue-600 text-blue-600 transition" : "pb-2.5 border-b-2 border-transparent text-slate-400";
     }
 
+    function updateNavbarForSignedInUser() {
+      document.getElementById("navClientSignInBtn").classList.add("hidden");
+      document.getElementById("navStaffBtn").classList.add("hidden");
+      document.getElementById("navDashboardBtn").classList.remove("hidden");
+    }
+
     document.getElementById("clientLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("clientLoginBtn");
       const email = document.getElementById("clientLoginEmail").value.trim();
       const password = document.getElementById("clientLoginPassword").value;
       btn.disabled = true; btn.textContent = "Signing in...";
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
       btn.disabled = false; btn.textContent = "Sign In";
       if (error) return showClientStatus(error.message, true);
-      window.location.href = REDIRECT_URL;
+
+      currentUser = data.user;
+      updateNavbarForSignedInUser();
+
+      // If user clicked Book Now before signing in, open the order modal directly
+      const savedIdx = pendingOrderIdx !== null ? pendingOrderIdx : sessionStorage.getItem("pendingOrderIdx");
+      if (savedIdx !== null) {
+        pendingOrderIdx = null;
+        sessionStorage.removeItem("pendingOrderIdx");
+        closeClientAuthModal();
+        openOrderModalForIndex(Number(savedIdx));
+      } else {
+        window.location.href = REDIRECT_URL;
+      }
     });
 
     document.getElementById("clientSignupForm").addEventListener("submit", async (e) => {
@@ -520,14 +548,24 @@ async function sendTelegramAlert(message) {
         await sb.from("profiles").upsert([{ id: data.user.id, full_name: fullName, role: "client", password_set: true }]);
       }
       if (data.session) {
-        window.location.href = REDIRECT_URL;
+        currentUser = data.user;
+        updateNavbarForSignedInUser();
+        const savedIdx = pendingOrderIdx !== null ? pendingOrderIdx : sessionStorage.getItem("pendingOrderIdx");
+        if (savedIdx !== null) {
+          pendingOrderIdx = null;
+          sessionStorage.removeItem("pendingOrderIdx");
+          closeClientAuthModal();
+          openOrderModalForIndex(Number(savedIdx));
+        } else {
+          window.location.href = REDIRECT_URL;
+        }
       } else {
         showClientStatus("Account created! Please check your email to verify, then Sign In.", false);
         switchClientTab("login");
       }
     });
 
-    // Staff Auth Modal (Includes Continue with Google)
+    // Staff Auth Modal (Unchanged — direct staff login without client sign-in requirement)
     function openStaffAuthModal() { document.getElementById("staffAuthModal").classList.remove("hidden"); }
     function closeStaffAuthModal() { document.getElementById("staffAuthModal").classList.add("hidden"); }
 
@@ -547,8 +585,8 @@ async function sendTelegramAlert(message) {
       if (error) alert("Google Login Error: " + error.message);
     }
 
-    // Order Flow
-    function startOrder(idx) {
+    // Order Flow (Requires Client Sign In first)
+    function openOrderModalForIndex(idx) {
       selectedService = SERVICES[idx];
       draftOrder = null;
       const price = currentCurrency === "INR" ? selectedService.inr : selectedService.usd;
@@ -561,10 +599,32 @@ async function sendTelegramAlert(message) {
       document.getElementById("orderStep3").classList.add("hidden");
       document.getElementById("orderModal").classList.remove("hidden");
     }
+
+    async function startOrder(idx) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session || !session.user) {
+        pendingOrderIdx = idx;
+        sessionStorage.setItem("pendingOrderIdx", String(idx));
+        openClientAuthModal("login");
+        showClientStatus("Please sign in first to book this service.", true);
+        return;
+      }
+      currentUser = session.user;
+      openOrderModalForIndex(idx);
+    }
+
     function closeOrderModal() { document.getElementById("orderModal").classList.add("hidden"); }
     function backToStep1() { document.getElementById("orderStep2").classList.add("hidden"); document.getElementById("orderStep1").classList.remove("hidden"); }
 
-    function proceedToQrPayment() {
+    async function proceedToQrPayment() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session || !session.user) {
+        closeOrderModal();
+        openClientAuthModal("login");
+        showClientStatus("Please sign in first to proceed with payment.", true);
+        return;
+      }
+
       const phone = document.getElementById("clientPhone").value.trim();
       const email = document.getElementById("clientEmail").value.trim();
       const details = document.getElementById("targetDetails").value.trim();
@@ -588,6 +648,14 @@ async function sendTelegramAlert(message) {
     }
 
     async function verifyAndCreateOrder() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session || !session.user) {
+        closeOrderModal();
+        openClientAuthModal("login");
+        showClientStatus("Session expired. Please sign in again to submit your order.", true);
+        return;
+      }
+
       if (!draftOrder) return;
       const refId = document.getElementById("paymentRefInput").value.trim();
       if (!/^\d{12}$/.test(refId)) return alert("Please enter the exact 12-digit UPI Reference / UTR number.");
@@ -597,6 +665,7 @@ async function sendTelegramAlert(message) {
       const combinedDetails = `${draftOrder.details} | Phone: ${draftOrder.phone}${draftOrder.email ? ` | Email: ${draftOrder.email}` : ""} | UPI Ref: ${refId}`;
 
       const { data, error } = await sb.from("orders").insert([{
+        client_id: session.user.id,
         service_name: draftOrder.service_name,
         target_details: combinedDetails,
         owner_permission_confirmed: true,
@@ -608,15 +677,15 @@ async function sendTelegramAlert(message) {
 
       btn.disabled = false; btn.innerText = "Verify & Submit Order";
       if (error) return alert("Error creating order: " + error.message);
-      const shortOrderId = (data.order_id || data.id || "").toString().slice(0, 8).toUpperCase();
-await sendTelegramAlert(
-  `🆕 <b>New Order Booked (Website)</b>\nID: #${shortOrderId}\nService: ${draftOrder.service_name}\nPhone: ${draftOrder.phone}\nTotal: ${draftOrder.currency} ${draftOrder.total_amount}\nUPI Ref: ${refId}`
-);
 
+      const shortOrderId = (data.order_id || data.id || "").toString().slice(0, 8).toUpperCase();
+      await sendTelegramAlert(
+        `🆕 <b>New Order Booked (Website)</b>\nID: #${shortOrderId}\nService: ${draftOrder.service_name}\nPhone: ${draftOrder.phone}\nTotal: ${draftOrder.currency} ${draftOrder.total_amount}\nUPI Ref: ${refId}`
+      );
 
       document.getElementById("orderStep2").classList.add("hidden");
       document.getElementById("orderStep3").classList.remove("hidden");
-      document.getElementById("confirmedOrderId").innerText = (data.order_id || data.id || "").toString().slice(0, 8).toUpperCase();
+      document.getElementById("confirmedOrderId").innerText = shortOrderId;
       draftOrder = null;
     }
 
@@ -657,6 +726,7 @@ await sendTelegramAlert(
 
     sb.auth.onAuthStateChange(async (event, session) => {
       if (!session?.user) return;
+      currentUser = session.user;
       const { data: profile } = await sb.from("profiles").select("password_set").eq("id", session.user.id).single();
       if (window.location.hash.includes("type=invite") || (profile && profile.password_set === false)) {
         document.getElementById("invitedStaffEmail").value = session.user.email;
